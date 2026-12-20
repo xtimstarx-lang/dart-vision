@@ -35,7 +35,8 @@ jobs:
       - run: dart pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: dart analyze --fatal-infos
-      - run: dart test
+      - name: Tests mit Abdeckung (mindestens 90 %)
+        run: ../../tool/check_coverage.sh
 
   app:
     name: App (Flutter) und Android-APK

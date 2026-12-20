@@ -1,21 +1,47 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/match_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
+import '../game/format.dart';
+import '../game/game_controller.dart';
 
 /// Start screen.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   /// Creates the start screen.
   const HomeScreen({super.key});
 
   /// App version shown in the footer; kept in sync with pubspec.yaml.
-  static const appVersion = '0.1.0';
+  static const appVersion = '0.2.0';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final matches = ref.watch(storedMatchesProvider).value ?? const [];
+    final unfinished = matches
+        .where((m) => !m.match.isFinished && m.match.events.isNotEmpty)
+        .firstOrNull;
+
+    Widget entry({
+      required Key key,
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+    }) => Card(
+      child: ListTile(
+        key: key,
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -39,22 +65,43 @@ class HomeScreen extends StatelessWidget {
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 32),
-                Card(
-                  child: ListTile(
-                    enabled: false,
-                    leading: const Icon(Icons.sports_score),
-                    title: Text(l10n.homeNewGame),
-                    subtitle: Text(l10n.homeNewGameComingSoon),
+                if (unfinished != null)
+                  entry(
+                    key: const Key('homeResume'),
+                    icon: Icons.play_circle,
+                    title: l10n.homeResume,
+                    subtitle: l10n.homeResumeSubtitle(
+                      unfinished.match.settings.players.join(', '),
+                      unfinished.match.settings.startScore,
+                      formatDateTime(unfinished.createdAt),
+                    ),
+                    onTap: () {
+                      ref
+                          .read(gameControllerProvider.notifier)
+                          .resume(unfinished);
+                      context.push(Routes.game);
+                    },
                   ),
+                entry(
+                  key: const Key('homeNewGame'),
+                  icon: Icons.sports_score,
+                  title: l10n.homeNewGame,
+                  subtitle: l10n.homeNewGameSubtitle,
+                  onTap: () => context.push(Routes.setup),
                 ),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.touch_app),
-                    title: Text(l10n.homeBoardTest),
-                    subtitle: Text(l10n.homeBoardTestSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push(Routes.boardTest),
-                  ),
+                entry(
+                  key: const Key('homeStats'),
+                  icon: Icons.insights,
+                  title: l10n.homeStats,
+                  subtitle: l10n.homeStatsSubtitle,
+                  onTap: () => context.push(Routes.stats),
+                ),
+                entry(
+                  key: const Key('homeBoardTest'),
+                  icon: Icons.touch_app,
+                  title: l10n.homeBoardTest,
+                  subtitle: l10n.homeBoardTestSubtitle,
+                  onTap: () => context.push(Routes.boardTest),
                 ),
                 const SizedBox(height: 24),
                 Text(

@@ -1,13 +1,13 @@
-import 'package:dartvision_app/app.dart';
 import 'package:dartvision_app/widgets/dartboard_input.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers.dart';
 
 void main() {
   testWidgets('start screen opens the board test and scores a tap', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: DartVisionApp()));
+    await tester.pumpWidget(testApp(MemoryMatchRepository()));
     await tester.pumpAndSettle();
 
     expect(find.text('DartVision'), findsOneWidget);

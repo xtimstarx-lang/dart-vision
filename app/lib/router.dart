@@ -1,12 +1,28 @@
 import 'package:go_router/go_router.dart';
 
 import 'features/board_test/board_test_screen.dart';
+import 'features/game/game_screen.dart';
+import 'features/game/game_setup_screen.dart';
+import 'features/game/summary_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/stats/stats_screen.dart';
 
 /// Route paths.
 abstract final class Routes {
   /// Start screen.
   static const home = '/';
+
+  /// New match settings.
+  static const setup = '/setup';
+
+  /// Running match.
+  static const game = '/game';
+
+  /// Finished match.
+  static const summary = '/summary';
+
+  /// Statistics over all matches.
+  static const stats = '/stats';
 
   /// Virtual board test screen.
   static const boardTest = '/board-test';
@@ -16,6 +32,19 @@ abstract final class Routes {
 GoRouter createRouter() => GoRouter(
   routes: [
     GoRoute(path: Routes.home, builder: (context, state) => const HomeScreen()),
+    GoRoute(
+      path: Routes.setup,
+      builder: (context, state) => const GameSetupScreen(),
+    ),
+    GoRoute(path: Routes.game, builder: (context, state) => const GameScreen()),
+    GoRoute(
+      path: Routes.summary,
+      builder: (context, state) => const SummaryScreen(),
+    ),
+    GoRoute(
+      path: Routes.stats,
+      builder: (context, state) => const StatsScreen(),
+    ),
     GoRoute(
       path: Routes.boardTest,
       builder: (context, state) => const BoardTestScreen(),

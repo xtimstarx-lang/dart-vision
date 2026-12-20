@@ -8,12 +8,12 @@ Die vollständige Spezifikation steht in [docs/BAU_PROMPT.md](docs/BAU_PROMPT.md
 
 | Ordner | Inhalt |
 |---|---|
-| `packages/core/` | Pure-Dart-Paket ohne Flutter: Scheibengeometrie, Punkteberechnung, später Spielregeln und Bildverarbeitung. Läuft mit `dart test` und als Kommandozeilenwerkzeug. |
+| `packages/core/` | Pure-Dart-Paket ohne Flutter: Scheibengeometrie, Punkteberechnung, X01-Spielregeln, Checkout-Wege, Statistik, später Bildverarbeitung. Läuft mit `dart test` und als Kommandozeilenwerkzeug. |
 | `app/` | Flutter-App (Android, iOS): Kamera, Oberfläche, Speicherung. |
 | `ml/` | (ab Meilenstein 7) Python-Skripte und Colab-Notebook für das KI-Modell. |
 | `site/` | (ab Meilenstein 8) Landingpage mit APK-Download. |
 | `docs/` | Entscheidungen, Fortschritt, Notizen für die Diplomarbeit. |
-| `tool/` | Hilfsskripte, z. B. `setup_cloud.sh`. |
+| `tool/` | Hilfsskripte: `setup_cloud.sh` (Umgebung einrichten), `check_coverage.sh` (Core-Tests mit Abdeckung). |
 
 ## App auf das Handy bringen (Android)
 

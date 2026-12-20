@@ -29,7 +29,15 @@ Code: `packages/core/lib/src/board/dartboard.dart`, Tests: `packages/core/test/b
 
 Für spätere Konfidenzwerte berechnet `distanceToNearestBoundary` den Abstand eines Punkts zum nächsten Draht: radial |r − Ringradius|, zu einem Segmentdraht r · sin(Δθ), wobei Δθ der Winkelabstand zur nächsten Segmentgrenze ist.
 
-### 3.2 Weitere Grundlagen
+### 3.2 Regeln und Ereignismodell (umgesetzt in M2)
+
+Der Spielstand wird nie direkt verändert, sondern bei jeder Änderung aus der Ereignisliste neu berechnet (Event Sourcing). Ereignisse: geworfener Dart (Feld, Quelle manuell/klassisch/KI/kombiniert, Konfidenz, optional Trefferpunkt in mm) und Aufnahmeende. Rückgängig heißt „letztes Ereignis entfernen“, Korrektur heißt „Ereignis ersetzen und neu berechnen“. Weil auch automatische Aufnahmeenden als Ereignis gespeichert werden, verschiebt eine Korrektur keine Darts zwischen Spielern. Bust-Regeln: Rest unter 0, Rest 1 bei Double- oder Master-Out, Rest 0 ohne gültigen Abschlussdart; dann zählt die Aufnahme 0 Punkte.
+
+Checkout-Vorschläge entstehen durch vollständige Suche über alle 62 Felder (bei 3 Darts höchstens 62 × 62 × 21 Kombinationen, zwischengespeichert pro Rest). Bewertung siehe DECISIONS.md: erst Dartanzahl, dann eine Summe aus Rang des Abschlussdoppels (doppelt gewichtet) und Rängen der Vorbereitungsdarts. Unmöglich mit 3 Darts bei Double-Out sind 159, 162, 163, 165, 166, 168, 169.
+
+Kennzahlen: 3-Dart-Average = Punkte ÷ Darts × 3 (Bust: 0 Punkte, tatsächliche Darts); First-9-Average aus den ersten neun Darts jedes Legs; Checkout-Quote = gewonnene Legs ÷ Darts, die bei möglichem Ein-Dart-Finish geworfen wurden.
+
+### 3.3 Weitere Grundlagen
 
 *Offen:* Lochkameramodell, Homographie (M4), Differenzbild (M6), Objektdetektion (M7).
 
@@ -42,6 +50,10 @@ Zwei Teile: ein reines Dart-Paket (`packages/core`) ohne Abhängigkeit zu Flutte
 ### 5.1 Virtuelle Dartscheibe (M1)
 
 Die Zeichnung (`DartboardPainter`) und die Eingabe per Antippen (`DartboardInput`) verwenden dieselbe Geometrie wie die Punkteberechnung. Die Umrechnung zwischen Bildschirmpixeln und Scheiben-Millimetern übernimmt `BoardCanvasMapping`; nur dort wird die y-Achse gespiegelt (Bildschirm: y nach unten). Ein Widget-Test tippt die Mitte aller 62 Felder an und prüft das Ergebnis.
+
+### 5.2 Spiel und Speicherung (M2)
+
+Die App ist eine dünne Schicht über dem Core-Paket: Ein Riverpod-`Notifier` hält das laufende Spiel, ruft bei jeder Eingabe die Core-Funktion auf und speichert danach das Spiel als JSON-Datei (Begründung in DECISIONS.md). Eingabe wahlweise über die virtuelle Scheibe oder ein Tastenraster (S/D/T, 1–20, 25, Bull, Miss). Ein angetippter Dart öffnet die Korrektur. Testbarkeit: Ein Widget-Test spielt ein komplettes 501-Spiel mit zwei Spielern durch die echte Oberfläche; die Abdeckung des Core-Pakets liegt bei 96 %.
 
 ## 6. Evaluation
 

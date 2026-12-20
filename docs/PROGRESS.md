@@ -25,7 +25,19 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ Testbildschirm „Dartscheibe testen“ in der App
 - ⬜ Tim prüft am Handy, dass Tippen das richtige Feld zeigt
 
-## M2 Spiellogik und manuell spielbare App ⬜
+## M2 Spiellogik und manuell spielbare App 🟡
+
+- ✅ Core: X01 als Ereignisliste (`DartThrown`, `TurnEnded`), 301/501/701 oder frei (2–1001), 1–8 Spieler, Legs und Sets, Straight-/Double-In, Single-/Double-/Master-Out, alle Bust-Regeln, Anwurfwechsel pro Leg und Set
+- ✅ Rückgängig (auch über Leg-Grenzen) und Korrekturen, die nachträglich einen Bust auslösen, aufheben oder das Spiel beenden
+- ✅ Checkout-Vorschläge für 1–3 Darts in allen Out-Modi; Wege entsprechen den üblichen Tabellen (Test mit 12 Referenzwerten)
+- ✅ Statistik: 3-Dart-Average, First-9, Checkout-Quote, 100+/140+/180, höchster Checkout, Darts pro Leg
+- ✅ Core: 100 Tests grün, Zeilenabdeckung 96,1 %; die CI bricht unter 90 % ab (`tool/check_coverage.sh`)
+- ✅ Bildschirme Start (mit „Fortsetzen“), Spiel einrichten, Spiel (manuell: Scheibe oder Tastenraster), Korrektur per Antippen eines Darts, Spielende mit Statistik und Revanche, Statistik mit Verlauf und Löschen
+- ✅ Speicherung nach jedem Dart als JSON-Datei; ein unterbrochenes Spiel wird nach dem Neustart angeboten
+- ✅ Vibration bei jeder Eingabe und bei Leg-Gewinn
+- ✅ App: 15 Tests grün, darunter ein komplettes 501-Double-Out-Spiel mit 2 Spielern durch die echte App, Bust/Rückgängig/Korrektur, Fortsetzen nach Neustart
+- ⬜ APK „manueller Modus“ auf Tims Handy (wartet auf das Repository und die CI)
+- ⬜ Sprachausgabe kommt mit M6 (dort ist sie ohnehin Teil der Kamera-Integration), Einstellungen-Bildschirm ebenfalls später
 ## M3 Kamera und Pipeline-Grundgerüst ⬜
 ## M4 Kalibrierung ⬜
 ## M5 Aufnahme, Labeln, Auswertung ⬜

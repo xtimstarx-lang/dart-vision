@@ -29,3 +29,31 @@ Die CI baut `flutter build apk --release`, signiert mit dem Debug-Schlüssel (Vo
 ## 2026-12-20 · Generierte Übersetzungsdateien nicht im Repository
 
 `lib/l10n/app_localizations*.dart` erzeugt Flutter bei `flutter pub get` aus `app_de.arb` neu. Sie stehen deshalb in `.gitignore` und sind von Formatierungs- und Analyseprüfung ausgenommen.
+
+## 2026-12-20 · Spiele als JSON-Dateien statt drift (M2)
+
+Die Spezifikation sieht `drift` (SQLite) vor. Ein Spiel ist aber vollständig durch Einstellungen plus Ereignisliste beschrieben, und der Zustand wird ohnehin daraus berechnet. Deshalb speichert `MatchRepository` jedes Spiel als eine JSON-Datei im App-Dokumentenordner, nach jedem Dart, über eine temporäre Datei und Umbenennen (kein halb geschriebenes Spiel nach einem Absturz). Vorteile: keine Codegenerierung, keine Migrationen, Dateien sind lesbar und lassen sich leicht exportieren. Die Statistik über alle Spiele rechnet beim Öffnen alles neu; bei einigen hundert Spielen ist das schnell genug. Sobald in M5 Bilder, Labels und Auswertungen dazukommen und Abfragen nötig werden, wird `drift` erneut geprüft; die Repository-Schnittstelle bleibt dann gleich.
+
+## 2026-12-20 · Aufnahmeende als eigenes Ereignis (M2)
+
+Jede Aufnahme endet mit einem `TurnEnded`-Ereignis, auch wenn sie nach drei Darts, durch Bust oder Checkout automatisch endet (`auto: true`). Dadurch bleiben die Grenzen der Aufnahmen erhalten, wenn ein früherer Dart korrigiert wird: Aus einem Bust wird z. B. ein normaler Wurf, ohne dass die Darts des nächsten Spielers plötzlich dem falschen Spieler zugerechnet werden. Darts, die nach einer Korrektur hinter einem Bust oder Checkout derselben Aufnahme liegen, werden als ungültig markiert und durchgestrichen angezeigt. Rückgängig entfernt ein automatisches Aufnahmeende zusammen mit dem Dart davor.
+
+## 2026-12-20 · Vorzeitig beendete Aufnahme zählt drei Darts (M2)
+
+„Aufnahme beenden“ nach einem oder zwei Darts zählt die fehlenden Darts als geworfen (Fehlwürfe). So bleibt der 3-Dart-Average vergleichbar, wenn jemand einen Dart nicht einträgt. Ausnahme: Bust und Checkout zählen nur die tatsächlich geworfenen Darts, wie in der Spezifikation verlangt.
+
+## 2026-12-20 · Double-In und Bust (M2)
+
+Wird in der Aufnahme, in der ein Spieler mit dem Doppel eröffnet hat, überworfen, gilt auch die Eröffnung als nicht geschehen. Das entspricht der üblichen Regel „die ganze Aufnahme zählt nicht“.
+
+## 2026-12-20 · Bewertung der Checkout-Wege (M2)
+
+Die Spezifikation verlangt: wenigste Darts, dann bevorzugtes Doppel, dann Vorbereitung über T20/T19. Streng in dieser Reihenfolge ergab das ungewöhnliche Wege, z. B. 141 → T17 Bull D20 statt T20 T19 D12, weil D20 vor allem anderen gewinnt. Jetzt zählt nach der Dartanzahl eine Summe: 2 × Rang des Abschlussfelds plus Rang jedes Vorbereitungsdarts (T20…T16 vor Singles, Singles vor kleinen Triples, Bull nur als letzter Ausweg). Bei Gleichstand entscheiden die Vorbereitungsdarts, dann das Abschlussfeld. Alle Tests der Spezifikation bleiben grün; ein zusätzlicher Test prüft 12 Werte, bei denen sich die üblichen Checkout-Tabellen einig sind (u. a. 141, 132, 90, 80, 61, 41, 9).
+
+## 2026-12-20 · Revanche mit gedrehter Reihenfolge (M2)
+
+„Revanche“ startet ein neues Spiel mit denselben Einstellungen; der bisher zweite Spieler beginnt. Sonst hätte bei zwei Spielern immer derselbe den Anwurf im ersten Leg.
+
+## 2026-12-20 · Integrationstest als Widget-Test (M2)
+
+Der verlangte Integrationstest „manuelles 501-Spiel“ läuft als Widget-Test durch die komplette App (Start → Einrichten → Spiel → Spielende → Statistik), mit einem Speicher im Arbeitsspeicher statt Dateien. Er braucht kein Handy und läuft deshalb bei jedem Push in der CI. Tests auf dem echten Gerät (`integration_test`) folgen ab M3, weil die Kamera ohne Gerät nicht testbar ist.
