@@ -1,0 +1,47 @@
+# DartVision
+
+Handy-App für Android und iOS, die mit der eingebauten Rückkamera erkennt, wo ein Steeldart-Pfeil in der Scheibe steckt, die Punkte berechnet und das Spiel (z. B. 501 Double-Out) automatisch zählt. Entsteht im Rahmen einer Diplomarbeit.
+
+Die vollständige Spezifikation steht in [docs/BAU_PROMPT.md](docs/BAU_PROMPT.md), der Fortschritt in [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Aufbau des Repositorys
+
+| Ordner | Inhalt |
+|---|---|
+| `packages/core/` | Pure-Dart-Paket ohne Flutter: Scheibengeometrie, Punkteberechnung, später Spielregeln und Bildverarbeitung. Läuft mit `dart test` und als Kommandozeilenwerkzeug. |
+| `app/` | Flutter-App (Android, iOS): Kamera, Oberfläche, Speicherung. |
+| `ml/` | (ab Meilenstein 7) Python-Skripte und Colab-Notebook für das KI-Modell. |
+| `site/` | (ab Meilenstein 8) Landingpage mit APK-Download. |
+| `docs/` | Entscheidungen, Fortschritt, Notizen für die Diplomarbeit. |
+| `tool/` | Hilfsskripte, z. B. `setup_cloud.sh`. |
+
+## App auf das Handy bringen (Android)
+
+1. Auf GitHub im Repository auf **Actions** gehen und den neuesten grünen Lauf von **CI** öffnen.
+2. Unten bei **Artifacts** `DartVision-APK` herunterladen und entpacken.
+3. Die Datei `app-release.apk` aufs Handy kopieren (oder direkt am Handy herunterladen) und öffnen.
+4. Beim ersten Mal fragt Android, ob Installationen aus dieser Quelle erlaubt sind: zulassen.
+
+## Entwickeln
+
+Voraussetzung: Flutter 3.50.3 (stable). In einer frischen Linux-Umgebung richtet `tool/setup_cloud.sh` alles ein.
+
+```bash
+# Core-Paket
+cd packages/core
+dart pub get
+dart test
+
+# App
+cd app
+flutter pub get
+flutter analyze
+flutter test
+flutter run            # mit angeschlossenem Handy
+```
+
+Bei jedem Push und Pull Request prüft GitHub Actions Formatierung, Analyse und Tests und baut eine APK (siehe `.github/workflows/ci.yml`).
+
+## Datenschutz
+
+Alles läuft auf dem Gerät. Die App braucht keinen Server und schickt keine Bilder oder Daten ins Internet.

@@ -1,0 +1,10 @@
+# KI-Nutzung
+
+Für die Offenlegung in der Diplomarbeit: welche Teile mit KI-Unterstützung entstanden sind.
+
+| Datum | Teil | KI | Art der Unterstützung |
+|---|---|---|---|
+| 2026-10-20 | Recherche zu Ansätzen, Technik und Vertrieb | Claude (Anthropic) | Recherche und Zusammenfassung |
+| 2026-12-20 | Spezifikation `docs/BAU_PROMPT.md` | Claude (Anthropic) | Spezifikation geschrieben, von Tim beauftragt |
+| 2026-12-20 | M0 Projektgerüst, CI, Dokumentation | Claude (Anthropic) | Code und Texte geschrieben |
+| 2026-12-20 | M1 Scheibengeometrie, Punkteberechnung, virtuelle Scheibe, Tests | Claude (Anthropic) | Code und Tests geschrieben |

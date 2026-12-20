@@ -1,0 +1,13 @@
+name: dart_vision_core
+description: >-
+  Platform-independent core of DartVision: dartboard geometry, scoring,
+  game rules and computer-vision algorithms. Pure Dart, no Flutter.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

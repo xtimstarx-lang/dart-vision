@@ -1,0 +1,16 @@
+# Signierschlüssel und Zugangsdaten niemals einchecken
+*.jks
+*.keystore
+key.properties
+*.p12
+*.mobileprovision
+
+# KI-Trainingsdaten (groß, eigene Ablage)
+ml/data/
+ml/runs/
+*.pt
+
+# Allgemein
+.DS_Store
+coverage/
+.idea/

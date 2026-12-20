@@ -1,0 +1,52 @@
+# Notizen für die Diplomarbeit
+
+Wird nach jedem Meilenstein ergänzt. Nur Fakten aus dem tatsächlichen Code und aus echten Messungen.
+
+## 1. Problemstellung und Ziel
+
+Beim Steeldart müssen die Punkte jeder Aufnahme addiert und vom Rest abgezogen werden. Kommerzielle Systeme (z. B. Autodarts, Scolia) erkennen Treffer mit drei fest montierten Kameras. Ziel dieser Arbeit ist eine App, die das mit einer einzigen, bereits vorhandenen Kamera schafft: der Rückkamera des eigenen Handys.
+
+## 2. Stand der Technik
+
+*Offen (M6/M7):* Ein-Kamera-Ansätze (DeepDarts, McNally et al. 2021), Mehrkamera-Systeme, bestehende Handy-Apps.
+
+## 3. Grundlagen
+
+### 3.1 Geometrie der Dartscheibe (umgesetzt in M1)
+
+Die Scheibe wird in einem eigenen Koordinatensystem in Millimetern beschrieben: Ursprung in der Bullmitte, x nach rechts, y nach oben (Blick von vorne, 20 oben). Ein Punkt wird in Polarkoordinaten umgerechnet:
+
+- Abstand zur Mitte: r = √(x² + y²)
+- Winkel im Uhrzeigersinn ab 12 Uhr: θ = atan2(x, y), auf [0°, 360°) gebracht. Die Argumente sind gegenüber der üblichen Mathematik-Konvention vertauscht, dadurch zählt der Winkel ab der y-Achse im Uhrzeigersinn.
+
+Standardmaße (Radien ab Mitte): Bull 6,35 mm, Single Bull 15,9 mm, Triple 99–107 mm, Doppel 162–170 mm. Die 20 Segmente sind je 18° breit, die 20 liegt mittig oben (−9° bis +9°). Das Segment ergibt sich als
+
+  Segment = Reihenfolge[⌊((θ + 9°) mod 360°) / 18°⌋]
+
+mit der Reihenfolge 20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5. Der Ring ergibt sich allein aus r. Drähte werden als unendlich dünn betrachtet; die Grenzwerte sind eindeutig festgelegt (z. B. r = 99 mm zählt schon als Triple) und durch Tests abgesichert.
+
+Code: `packages/core/lib/src/board/dartboard.dart`, Tests: `packages/core/test/board/`.
+
+Für spätere Konfidenzwerte berechnet `distanceToNearestBoundary` den Abstand eines Punkts zum nächsten Draht: radial |r − Ringradius|, zu einem Segmentdraht r · sin(Δθ), wobei Δθ der Winkelabstand zur nächsten Segmentgrenze ist.
+
+### 3.2 Weitere Grundlagen
+
+*Offen:* Lochkameramodell, Homographie (M4), Differenzbild (M6), Objektdetektion (M7).
+
+## 4. Systemarchitektur
+
+Zwei Teile: ein reines Dart-Paket (`packages/core`) ohne Abhängigkeit zu Flutter oder zur Kamera, und die Flutter-App (`app/`) als dünne Schicht für Kamera, Oberfläche und Speicherung. Dadurch lassen sich alle Algorithmen ohne Handy mit aufgezeichneten Daten testen.
+
+## 5. Implementierung
+
+### 5.1 Virtuelle Dartscheibe (M1)
+
+Die Zeichnung (`DartboardPainter`) und die Eingabe per Antippen (`DartboardInput`) verwenden dieselbe Geometrie wie die Punkteberechnung. Die Umrechnung zwischen Bildschirmpixeln und Scheiben-Millimetern übernimmt `BoardCanvasMapping`; nur dort wird die y-Achse gespiegelt (Bildschirm: y nach unten). Ein Widget-Test tippt die Mitte aller 62 Felder an und prüft das Ergebnis.
+
+## 6. Evaluation
+
+*Offen (M5–M7).*
+
+## 7. Diskussion und Ausblick
+
+*Offen.*

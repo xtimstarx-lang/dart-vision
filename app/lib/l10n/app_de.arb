@@ -1,0 +1,39 @@
+{
+  "@@locale": "de",
+  "appTitle": "DartVision",
+  "@appTitle": { "description": "Name der App" },
+  "homeNewGame": "Neues Spiel",
+  "homeNewGameComingSoon": "Kommt mit Meilenstein 2",
+  "homeBoardTest": "Dartscheibe testen",
+  "homeBoardTestSubtitle": "Tippe auf ein Feld und sieh, was es zählt",
+  "homeTagline": "Erkennt deine Würfe mit der Handykamera",
+  "boardTestTitle": "Dartscheibe testen",
+  "boardTestHint": "Tippe auf ein Feld der Scheibe.",
+  "boardTestResult": "{label} · {points} Punkte",
+  "@boardTestResult": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "points": { "type": "int" }
+    }
+  },
+  "boardTestPosition": "Position: x = {x} mm, y = {y} mm · Abstand zur nächsten Grenze {boundary} mm",
+  "@boardTestPosition": {
+    "placeholders": {
+      "x": { "type": "String" },
+      "y": { "type": "String" },
+      "boundary": { "type": "String" }
+    }
+  },
+  "boardSemanticsLabel": "Dartscheibe. Tippe auf ein Feld, um es auszuwählen.",
+  "fieldMiss": "Daneben",
+  "fieldBull": "Bull",
+  "fieldOuterBull": "Single Bull",
+  "fieldSingle": "Single {n}",
+  "@fieldSingle": { "placeholders": { "n": { "type": "int" } } },
+  "fieldDouble": "Doppel {n}",
+  "@fieldDouble": { "placeholders": { "n": { "type": "int" } } },
+  "fieldTriple": "Triple {n}",
+  "@fieldTriple": { "placeholders": { "n": { "type": "int" } } },
+  "versionLabel": "Version {version}",
+  "@versionLabel": { "placeholders": { "version": { "type": "String" } } }
+}
