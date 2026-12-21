@@ -9,3 +9,4 @@ Für die Offenlegung in der Diplomarbeit: welche Teile mit KI-Unterstützung ent
 | 2026-12-20 | M0 Projektgerüst, CI, Dokumentation | Claude (Anthropic) | Code und Texte geschrieben |
 | 2026-12-20 | M1 Scheibengeometrie, Punkteberechnung, virtuelle Scheibe, Tests | Claude (Anthropic) | Code und Tests geschrieben |
 | 2026-12-20 | M2 Spiellogik, Checkout, Statistik, Spielbildschirme, Speicherung, Tests | Claude (Anthropic) | Code und Tests geschrieben |
+| 2026-12-21 | M3 Bildverarbeitung (Bewegungsmaß), Kamera-Anbindung, Isolate, Setup-Assistent, Messwerte-Bildschirm, Tests | Claude (Anthropic) | Code, Tests und Texte geschrieben |

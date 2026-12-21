@@ -1,0 +1,101 @@
+import 'dart:typed_data';
+
+import 'package:dart_vision_core/dart_vision_core.dart';
+import 'package:dartvision_app/platform/camera_service.dart';
+import 'package:dartvision_app/platform/frame_processor.dart';
+import 'package:dartvision_app/platform/screen_wake.dart';
+import 'package:dartvision_app/platform/vision_worker.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+CameraFrame frame(int t, {int value = 90, int padding = 0}) {
+  const w = 640;
+  const h = 360;
+  final stride = w + padding;
+  return CameraFrame(
+    width: w,
+    height: h,
+    bytesPerRow: stride,
+    bytes: Uint8List(stride * h)..fillRange(0, stride * h, value),
+    format: FramePixelFormat.luminance,
+    timestampMicros: t,
+  );
+}
+
+void main() {
+  test(
+    'the background isolate processes frames and drops while busy',
+    () async {
+      final worker = await VisionWorker.spawn(const VisionConfig());
+      final results = <PipelineResult>[];
+      final sub = worker.results.listen(results.add);
+
+      expect(worker.trySubmit(frame(0, padding: 64)), isTrue);
+      expect(worker.isBusy, isTrue);
+      expect(worker.trySubmit(frame(1)), isFalse); // dropped, not queued
+      await worker.results.first;
+      expect(worker.isBusy, isFalse);
+
+      expect(worker.trySubmit(frame(33333, value: 200)), isTrue);
+      await worker.results.first;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(results.map((r) => r.timestampMicros), [0, 33333]);
+      expect(results.first.width, 640);
+      expect(results.last.motion.isMoving, isFalse); // global change only
+      expect(results.last.motion.shift, greaterThan(100));
+
+      worker.updateConfig(const VisionConfig(minDiffThreshold: 30));
+      await sub.cancel();
+      await worker.dispose();
+      expect(worker.trySubmit(frame(66666)), isFalse);
+      await worker.dispose(); // twice is fine
+    },
+  );
+
+  test('BGRA frames are converted to brightness', () {
+    final bgra = Uint8List.fromList([0, 0, 255, 255, 255, 255, 255, 255]);
+    final g = grayFromCameraFrame(
+      CameraFrame(
+        width: 2,
+        height: 1,
+        bytesPerRow: 8,
+        bytes: bgra,
+        format: FramePixelFormat.bgra,
+        timestampMicros: 5,
+      ),
+    );
+    expect(g.bytes, [77, 255]);
+    expect(g.timestampMicros, 5);
+  });
+
+  test('inline processor', () async {
+    final p = InlineFrameProcessor(const VisionConfig());
+    final results = <PipelineResult>[];
+    p.results.listen(results.add);
+    p.trySubmit(frame(0));
+    p.updateConfig(const VisionConfig(minDiffThreshold: 9));
+    p.trySubmit(frame(1));
+    expect(results.last.motion.threshold, 9);
+    await p.dispose();
+  });
+
+  test('screen wake lock is counted', () async {
+    final calls = <bool>[];
+    final wake = ScreenWake((on) async => calls.add(on));
+    wake
+      ..acquire()
+      ..acquire()
+      ..release();
+    expect(calls, [true]);
+    wake
+      ..release()
+      ..release(); // extra release is ignored
+    expect(calls, [true, false]);
+    expect(wake.users, 0);
+
+    final failing = ScreenWake((on) async => throw StateError('no plugin'));
+    failing.acquire(); // must not throw
+    await Future<void>.delayed(Duration.zero);
+    expect(appLog.records.last.message, contains('Bildschirm-Sperre'));
+  });
+}

@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 
 import 'features/board_test/board_test_screen.dart';
+import 'features/camera/camera_setup_screen.dart';
+import 'features/camera/setup_guide_screen.dart';
+import 'features/debug/vision_debug_screen.dart';
 import 'features/game/game_screen.dart';
 import 'features/game/game_setup_screen.dart';
 import 'features/game/summary_screen.dart';
@@ -26,6 +29,15 @@ abstract final class Routes {
 
   /// Virtual board test screen.
   static const boardTest = '/board-test';
+
+  /// Camera setup assistant.
+  static const cameraSetup = '/camera-setup';
+
+  /// Setup guide text.
+  static const setupGuide = '/setup-guide';
+
+  /// Camera and vision figures.
+  static const visionDebug = '/vision-debug';
 }
 
 /// Creates the app router.
@@ -48,6 +60,18 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: Routes.boardTest,
       builder: (context, state) => const BoardTestScreen(),
+    ),
+    GoRoute(
+      path: Routes.cameraSetup,
+      builder: (context, state) => const CameraSetupScreen(),
+    ),
+    GoRoute(
+      path: Routes.setupGuide,
+      builder: (context, state) => const SetupGuideScreen(),
+    ),
+    GoRoute(
+      path: Routes.visionDebug,
+      builder: (context, state) => const VisionDebugScreen(),
     ),
   ],
 );

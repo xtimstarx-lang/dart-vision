@@ -38,7 +38,25 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ App: 15 Tests grün, darunter ein komplettes 501-Double-Out-Spiel mit 2 Spielern durch die echte App, Bust/Rückgängig/Korrektur, Fortsetzen nach Neustart
 - ⬜ APK „manueller Modus“ auf Tims Handy (wartet auf das Repository und die CI)
 - ⬜ Sprachausgabe kommt mit M6 (dort ist sie ohnehin Teil der Kamera-Integration), Einstellungen-Bildschirm ebenfalls später
-## M3 Kamera und Pipeline-Grundgerüst ⬜
+## M3 Kamera und Pipeline-Grundgerüst 🟡
+
+- ✅ Core `vision/`: `GrayFrame` (mit Zeilenabstand), Y-Ebene und BGRA → Graustufen, Verkleinern, 3×3-Glättung, Ellipsenmaske
+- ✅ `MotionDetector`: Bewegungsmaß mit Schwelle aus dem Rauschen (σ aus dem MAD), gleitend über die ruhigen Bilder der letzten 2 s, globale Helligkeitsänderungen zählen nicht
+- ✅ `VisionConfig` mit allen Schwellwerten, `VisionPipeline`, `RateMeter`/`DurationStats`, kleiner `Logger` statt `print`
+- ✅ Aufzeichnungsformat (Ordner mit PGM-Bildern und `sequence.json`), `SequenceWriter`, `SequenceFrameSource`, `bin/eval_sequences.dart`
+- ✅ Benchmark `benchmark/motion_benchmark.dart` (Cloud-Rechner, kein Handy: 720p 1,7 ms, 1080p 2,9 ms pro Bild)
+- ✅ Core: 137 Tests grün, Zeilenabdeckung 97,4 %
+- ✅ App: Kamera über `CameraService` (Rückkamera, 720p, YUV, ohne Ton, Blitz aus), Verarbeitung in einem eigenen Isolate, Bilder werden verworfen statt gestaut
+- ✅ Berechtigungsablauf: erst Erklärung, dann Abfrage; „dauerhaft abgelehnt“ → Knopf zu den Systemeinstellungen, beim Zurückkommen neue Prüfung; „gesperrt“ und Fehler mit Erklärung
+- ✅ Lebenszyklus: Kamera wird im Hintergrund freigegeben und beim Zurückkommen neu gestartet; mehrere Bildschirme teilen sich die Kamera
+- ✅ Setup-Assistent (Bildschirm 3) mit Kreisschablone, Hinweisen, „Bild ist ruhig“-Anzeige und Aufbauanleitung (auch `docs/SETUP_GUIDE.md`)
+- ✅ Messwerte-Bildschirm: Kamera- und Verarbeitungsrate, verworfene Bilder, Verarbeitungszeit, Bewegung mit Verlaufskurve, Speicher, Laufzeit, Regler für Schwellwerte, Protokoll
+- ✅ Bildschirm bleibt an während Spiel und Kamera (`wakelock_plus`)
+- ✅ Android: Mikrofon- und Speicherrechte des Kamera-Plugins entfernt; CI prüft, dass die APK kein Internet, Mikrofon und keinen Speicher anfordert
+- ✅ App: 29 Tests grün (Berechtigungen, Lebenszyklus, Teilen der Kamera, Isolate)
+- ⬜ Am Handy prüfen (Tim): Vorschau stabil, mindestens 15 verarbeitete Bilder pro Sekunde im Messwerte-Bildschirm, Speicher nach 10 Minuten nicht gewachsen, Kamera nach Verlassen frei
+- ⬜ „Ganze Scheibe sichtbar“ prüft vorerst der Nutzer per Häkchen; automatisch ab M4 über die Kalibrierung
+- ⬜ iOS-Build einmal über die CI anstoßen (macOS-Runner)
 ## M4 Kalibrierung ⬜
 ## M5 Aufnahme, Labeln, Auswertung ⬜
 ## M6 Klassische Wurferkennung ⬜

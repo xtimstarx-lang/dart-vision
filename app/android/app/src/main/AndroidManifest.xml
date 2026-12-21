@@ -1,4 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Rückkamera für die Pfeilerkennung. Die Bilder verlassen das Handy nicht. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Das Kamera-Plugin (CameraX) meldet diese Rechte für Videoaufnahmen an.
+         DartVision nimmt weder Ton noch Videos auf, deshalb werden sie entfernt. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+
     <application
         android:label="DartVision"
         android:name="${applicationName}"

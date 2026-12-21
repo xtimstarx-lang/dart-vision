@@ -14,7 +14,7 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   /// App version shown in the footer; kept in sync with pubspec.yaml.
-  static const appVersion = '0.2.0';
+  static const appVersion = '0.3.0';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,6 +95,13 @@ class HomeScreen extends ConsumerWidget {
                   title: l10n.homeStats,
                   subtitle: l10n.homeStatsSubtitle,
                   onTap: () => context.push(Routes.stats),
+                ),
+                entry(
+                  key: const Key('homeCamera'),
+                  icon: Icons.photo_camera,
+                  title: l10n.homeCamera,
+                  subtitle: l10n.homeCameraSubtitle,
+                  onTap: () => context.push(Routes.cameraSetup),
                 ),
                 entry(
                   key: const Key('homeBoardTest'),

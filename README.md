@@ -15,6 +15,8 @@ Die vollständige Spezifikation steht in [docs/BAU_PROMPT.md](docs/BAU_PROMPT.md
 | `docs/` | Entscheidungen, Fortschritt, Notizen für die Diplomarbeit. |
 | `tool/` | Hilfsskripte: `setup_cloud.sh` (Umgebung einrichten), `check_coverage.sh` (Core-Tests mit Abdeckung). |
 
+Im Core-Paket außerdem: `dart run benchmark/motion_benchmark.dart` (Rechenzeit des Bewegungsmaßes) und `dart run bin/eval_sequences.dart <Ordner>` (wertet eine aufgezeichnete Bildfolge aus).
+
 ## App auf das Handy bringen (Android)
 
 1. Auf GitHub im Repository auf **Actions** gehen und den neuesten grünen Lauf von **CI** öffnen.

@@ -1,7 +1,9 @@
 {
   "@@locale": "de",
   "appTitle": "DartVision",
-  "@appTitle": { "description": "Name der App" },
+  "@appTitle": {
+    "description": "Name der App"
+  },
   "homeTagline": "Erkennt deine Würfe mit der Handykamera",
   "homeNewGame": "Neues Spiel",
   "homeNewGameSubtitle": "301, 501, 701 · Punkte per Antippen eingeben",
@@ -9,9 +11,15 @@
   "homeResumeSubtitle": "{players} · {score} · begonnen {date}",
   "@homeResumeSubtitle": {
     "placeholders": {
-      "players": { "type": "String" },
-      "score": { "type": "int" },
-      "date": { "type": "String" }
+      "players": {
+        "type": "String"
+      },
+      "score": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "homeStats": "Statistik",
@@ -23,16 +31,26 @@
   "boardTestResult": "{label} · {points} Punkte",
   "@boardTestResult": {
     "placeholders": {
-      "label": { "type": "String" },
-      "points": { "type": "int" }
+      "label": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
     }
   },
   "boardTestPosition": "Position: x = {x} mm, y = {y} mm · Abstand zur nächsten Grenze {boundary} mm",
   "@boardTestPosition": {
     "placeholders": {
-      "x": { "type": "String" },
-      "y": { "type": "String" },
-      "boundary": { "type": "String" }
+      "x": {
+        "type": "String"
+      },
+      "y": {
+        "type": "String"
+      },
+      "boundary": {
+        "type": "String"
+      }
     }
   },
   "boardSemanticsLabel": "Dartscheibe. Tippe auf ein Feld, um es auszuwählen.",
@@ -40,14 +58,37 @@
   "fieldBull": "Bull",
   "fieldOuterBull": "Single Bull",
   "fieldSingle": "Single {n}",
-  "@fieldSingle": { "placeholders": { "n": { "type": "int" } } },
+  "@fieldSingle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fieldDouble": "Doppel {n}",
-  "@fieldDouble": { "placeholders": { "n": { "type": "int" } } },
+  "@fieldDouble": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "fieldTriple": "Triple {n}",
-  "@fieldTriple": { "placeholders": { "n": { "type": "int" } } },
+  "@fieldTriple": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "versionLabel": "Version {version}",
-  "@versionLabel": { "placeholders": { "version": { "type": "String" } } },
-
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "setupTitle": "Neues Spiel",
   "setupStartScore": "Startpunkte",
   "setupCustomScore": "Frei",
@@ -62,62 +103,139 @@
   "outMaster": "Master-Out",
   "setupPlayers": "Spieler",
   "setupPlayerHint": "Name von Spieler {n}",
-  "@setupPlayerHint": { "placeholders": { "n": { "type": "int" } } },
+  "@setupPlayerHint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "setupDefaultPlayer": "Spieler {n}",
-  "@setupDefaultPlayer": { "placeholders": { "n": { "type": "int" } } },
+  "@setupDefaultPlayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "setupAddPlayer": "Spieler hinzufügen",
   "setupRemovePlayer": "Spieler entfernen",
   "setupLegs": "Legs zum Sieg",
   "setupSets": "Sets zum Sieg",
   "setupSetsHint": "1 = ohne Sets",
   "setupStart": "Spiel starten",
-
   "gameLegInfo": "Leg {leg}",
-  "@gameLegInfo": { "placeholders": { "leg": { "type": "int" } } },
+  "@gameLegInfo": {
+    "placeholders": {
+      "leg": {
+        "type": "int"
+      }
+    }
+  },
   "gameSetLegInfo": "Set {set} · Leg {leg}",
   "@gameSetLegInfo": {
-    "placeholders": { "set": { "type": "int" }, "leg": { "type": "int" } }
+    "placeholders": {
+      "set": {
+        "type": "int"
+      },
+      "leg": {
+        "type": "int"
+      }
+    }
   },
   "gameUndo": "Rückgängig",
   "gameMiss": "Daneben",
   "gameEndTurn": "Aufnahme beenden",
   "gameCheckout": "Checkout: {route}",
-  "@gameCheckout": { "placeholders": { "route": { "type": "String" } } },
+  "@gameCheckout": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
   "gameNoCheckout": "Kein Checkout möglich",
   "gameNotIn": "Noch nicht im Spiel: Doppel treffen",
   "gameLastTurn": "Letzte Aufnahme {name}: {points}",
   "@gameLastTurn": {
-    "placeholders": { "name": { "type": "String" }, "points": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
   },
   "gameBust": "Überworfen",
   "gameLegWon": "{name} gewinnt das Leg",
-  "@gameLegWon": { "placeholders": { "name": { "type": "String" } } },
+  "@gameLegWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "gameAverage": "Ø {avg}",
-  "@gameAverage": { "placeholders": { "avg": { "type": "String" } } },
+  "@gameAverage": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
   "gameLegs": "Legs {legs}",
-  "@gameLegs": { "placeholders": { "legs": { "type": "int" } } },
+  "@gameLegs": {
+    "placeholders": {
+      "legs": {
+        "type": "int"
+      }
+    }
+  },
   "gameSetsLegs": "Sets {sets} · Legs {legs}",
   "@gameSetsLegs": {
-    "placeholders": { "sets": { "type": "int" }, "legs": { "type": "int" } }
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "legs": {
+        "type": "int"
+      }
+    }
   },
   "gameInputBoard": "Scheibe",
   "gameInputGrid": "Tasten",
   "gameDartSlot": "Dart {n}",
-  "@gameDartSlot": { "placeholders": { "n": { "type": "int" } } },
+  "@gameDartSlot": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "gameCorrectTitle": "Dart {n} korrigieren",
-  "@gameCorrectTitle": { "placeholders": { "n": { "type": "int" } } },
+  "@gameCorrectTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "gameNoMatch": "Kein Spiel aktiv.",
-
   "gridSingle": "Single",
   "gridDouble": "Doppel",
   "gridTriple": "Triple",
-
   "summaryTitle": "Spiel beendet",
   "summaryWinner": "{name} gewinnt!",
-  "@summaryWinner": { "placeholders": { "name": { "type": "String" } } },
+  "@summaryWinner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "summaryRematch": "Revanche",
   "summaryHome": "Zum Start",
-
   "statsTitle": "Statistik",
   "statsEmpty": "Noch keine Spiele gespeichert.",
   "statsMatches": "Spiele",
@@ -135,11 +253,104 @@
   "statsHistory": "Verlauf",
   "statsMatchWinner": "Sieg: {name}",
   "@statsMatchWinner": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "statsMatchOpen": "Nicht beendet",
   "statsDeleteMatch": "Spiel löschen",
   "statsDeleteConfirm": "Dieses Spiel und seine Würfe löschen?",
   "commonCancel": "Abbrechen",
-  "commonDelete": "Löschen"
+  "commonDelete": "Löschen",
+  "homeCamera": "Kamera einrichten",
+  "homeCameraSubtitle": "Handy aufstellen und Kamerabild prüfen",
+  "cameraSetupTitle": "Kamera einrichten",
+  "cameraChecking": "Kamera wird gestartet …",
+  "cameraPermissionTitle": "Kamera erlauben",
+  "cameraPermissionText": "DartVision erkennt mit der Rückkamera, wo deine Pfeile stecken. Die Bilder werden nur auf deinem Handy verarbeitet und nirgends hochgeladen.",
+  "cameraAllow": "Kamera erlauben",
+  "cameraDeniedText": "Der Kamerazugriff ist ausgeschaltet. Du kannst ihn in den Einstellungen deines Handys bei DartVision unter „Kamera“ erlauben.",
+  "cameraOpenSettings": "Einstellungen öffnen",
+  "cameraRestrictedText": "Die Kamera ist auf diesem Handy gesperrt, zum Beispiel durch die Bildschirmzeit oder eine Firmenrichtlinie.",
+  "cameraErrorText": "Die Kamera ließ sich nicht starten: {error}",
+  "@cameraErrorText": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraRetry": "Erneut versuchen",
+  "cameraPaused": "Kamera pausiert",
+  "setupTemplateHint": "Die ganze Scheibe soll zwischen den beiden Kreisen liegen.",
+  "setupSteady": "Bild ist ruhig",
+  "setupMoving": "Bewegung im Bild",
+  "setupHintsTitle": "So stellst du das Handy auf",
+  "setupHintPlace": "Seitlich unterhalb oder neben der Scheibe, 40 bis 100 cm entfernt",
+  "setupHintAngle": "Schräg auf die Scheibe schauen, etwa 30 bis 60 Grad",
+  "setupHintBoard": "Die ganze Scheibe bis zum Doppelring ist im Bild und füllt mindestens die halbe Bildhöhe",
+  "setupHintFixed": "Handy fest auf ein Stativ oder eine Halterung stellen und danach nicht mehr bewegen",
+  "setupHintLight": "Gleichmäßiges Licht, möglichst ohne harte Schatten",
+  "setupGuideButton": "Ausführliche Anleitung",
+  "setupBoardVisible": "Die ganze Scheibe ist im Bild",
+  "setupContinue": "Weiter zur Kalibrierung",
+  "setupCalibrationLater": "Die Kalibrierung kommt mit dem nächsten Update.",
+  "setupDebug": "Messwerte",
+  "guideTitle": "Aufbauanleitung",
+  "guideIntro": "DartVision braucht nur dein Handy. Es steht fest neben der Scheibe und schaut schräg auf sie, so sieht die Kamera die Pfeile von der Seite.",
+  "guideSketch": "         Wand\n ┌──────────────────┐\n │                  │\n │     Scheibe ◎    │\n │                  │\n └──────────────────┘\n    ╲\n     ╲ 30–60°\n      [H] Handy auf Stativ,\n          40–100 cm entfernt,\n          seitlich unterhalb",
+  "guidePlaceTitle": "1. Platz",
+  "guidePlaceText": "Stell das Handy seitlich unterhalb oder seitlich neben die Scheibe, 40 bis 100 cm entfernt. Nicht direkt davor: Dort verdeckst du beim Werfen das Bild, und die Kamera sieht die Pfeile nur von hinten.",
+  "guideAngleTitle": "2. Winkel",
+  "guideAngleText": "Die Kamera schaut schräg auf die Scheibe, etwa 30 bis 60 Grad zur Scheibenfläche. Die Scheibe wirkt dann wie ein Oval, das ist richtig so.",
+  "guideFrameTitle": "3. Bildausschnitt",
+  "guideFrameText": "Die ganze Scheibe bis zum äußeren Doppelring muss im Bild sein und mindestens die halbe Bildhöhe füllen. Im Assistenten soll die Scheibe zwischen den beiden Kreisen liegen.",
+  "guideFixTitle": "4. Festhalten",
+  "guideFixText": "Das Handy muss fest stehen: Stativ, Klemmhalterung oder ein Regal. Nach der Kalibrierung darf es sich nicht mehr bewegen. Rutscht es doch, merkt die App das später und bittet um eine neue Kalibrierung.",
+  "guideLightTitle": "5. Licht",
+  "guideLightText": "Gleichmäßiges Licht hilft sehr. Ein LED-Ring um die Scheibe ist ideal, aber keine Pflicht. Vermeide Sonnenlicht, das wandert, und Lampen, die harte Schatten werfen.",
+  "guidePowerTitle": "6. Strom",
+  "guidePowerText": "Die Kamera braucht viel Akku. Für längere Spiele das Handy ans Ladekabel hängen.",
+  "debugTitle": "Messwerte Kamera",
+  "debugResolution": "Auflösung",
+  "debugSensor": "Sensor-Ausrichtung",
+  "debugCameraFps": "Kamerabilder pro Sekunde",
+  "debugProcessedFps": "Verarbeitet pro Sekunde",
+  "debugDropped": "Verworfen (Verarbeitung belegt)",
+  "debugProcessing": "Verarbeitungszeit Ø / p95 / max",
+  "debugMotion": "Bewegung",
+  "debugThreshold": "Schwelle / Rauschen / Helligkeit",
+  "debugUptime": "Laufzeit",
+  "debugMemory": "Speicher aktuell / maximal",
+  "debugSettings": "Schwellwerte",
+  "debugMinDiff": "Mindest-Helligkeitsänderung: {value}",
+  "@debugMinDiff": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "debugMotionFraction": "Bewegung ab {value} % der Pixel",
+  "@debugMotionFraction": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "debugNoiseFactor": "Rauschfaktor k: {value}",
+  "@debugNoiseFactor": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "debugReset": "Standardwerte",
+  "debugLog": "Protokoll",
+  "debugLogEmpty": "Noch keine Einträge.",
+  "debugWaiting": "Warte auf Bilder …"
 }

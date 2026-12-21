@@ -37,9 +37,13 @@ Checkout-Vorschläge entstehen durch vollständige Suche über alle 62 Felder (b
 
 Kennzahlen: 3-Dart-Average = Punkte ÷ Darts × 3 (Bust: 0 Punkte, tatsächliche Darts); First-9-Average aus den ersten neun Darts jedes Legs; Checkout-Quote = gewonnene Legs ÷ Darts, die bei möglichem Ein-Dart-Finish geworfen wurden.
 
-### 3.3 Weitere Grundlagen
+### 3.3 Differenzbild und robustes Bewegungsmaß (umgesetzt in M3)
 
-*Offen:* Lochkameramodell, Homographie (M4), Differenzbild (M6), Objektdetektion (M7).
+Bewegung wird aus dem Unterschied zweier aufeinanderfolgender Graustufenbilder gemessen. Vorverarbeitung: Verkleinern um einen ganzzahligen Faktor (Mittelwert über Blöcke, z. B. 1280×720 → 320×180) und eine 3×3-Mittelwertglättung; beides senkt das Sensorrauschen (Mittelwert über n Pixel: Rauschen sinkt mit √n). Für jedes Pixel ergibt sich die Differenz d = aktuell − vorher. Weil sich in den meisten Bildern fast alle Pixel nicht bewegen, schätzen robuste Kennzahlen das Rauschen auch dann, wenn ein Teil des Bilds sich bewegt: der Median m (globale Helligkeitsänderung) und die mittlere absolute Abweichung MAD = Median(|d − m|). Für normalverteiltes Rauschen gilt σ ≈ 1,4826 · MAD. Ein Pixel gilt als bewegt, wenn |d − m| > 4σ (mindestens 6 Graustufen); bei reinem, normalverteiltem Rauschen trifft das rechnerisch auf etwa 0,006 % der Pixel zu. Das Bewegungsmaß ist der Anteil bewegter Pixel innerhalb der Scheibenmaske. Alle Rechnungen laufen über ein Histogramm der Differenzen, also ohne Sortieren und ohne Speicher pro Pixel.
+
+### 3.4 Weitere Grundlagen
+
+*Offen:* Lochkameramodell, Homographie (M4), Pfeilerkennung (M6), Objektdetektion (M7).
 
 ## 4. Systemarchitektur
 
@@ -54,6 +58,12 @@ Die Zeichnung (`DartboardPainter`) und die Eingabe per Antippen (`DartboardInput
 ### 5.2 Spiel und Speicherung (M2)
 
 Die App ist eine dünne Schicht über dem Core-Paket: Ein Riverpod-`Notifier` hält das laufende Spiel, ruft bei jeder Eingabe die Core-Funktion auf und speichert danach das Spiel als JSON-Datei (Begründung in DECISIONS.md). Eingabe wahlweise über die virtuelle Scheibe oder ein Tastenraster (S/D/T, 1–20, 25, Bull, Miss). Ein angetippter Dart öffnet die Korrektur. Testbarkeit: Ein Widget-Test spielt ein komplettes 501-Spiel mit zwei Spielern durch die echte Oberfläche; die Abdeckung des Core-Pakets liegt bei 96 %.
+
+### 5.3 Kamera und Verarbeitungs-Pipeline (M3)
+
+Die Kamera liefert YUV-Bilder; die Y-Ebene ist das Graustufenbild, Zeilen können aufgefüllt sein (Zeilenabstand > Breite). Die App reicht jedes Bild an ein eigenes Isolate (paralleler Dart-Ausführungsstrang mit eigenem Speicher) weiter, damit die Oberfläche flüssig bleibt. Ist das Isolate noch beschäftigt, wird das neue Bild verworfen statt gepuffert. Die eigentliche Verarbeitung (`VisionPipeline`) liegt im plattformunabhängigen Core-Paket und läuft genauso auf aufgezeichneten Bildfolgen (`SequenceFrameSource`), was Tests und Auswertungen ohne Handy erlaubt. Die Kamera wird freigegeben, sobald die App in den Hintergrund geht, und beim Zurückkommen neu geöffnet.
+
+Messung im Cloud-Entwicklungsrechner (4 Kerne, kein Handy; synthetische Bilder; `benchmark/motion_benchmark.dart`): Bewegungsmaß für ein 1280×720-Bild im Mittel 1,7 ms (p95 1,9 ms), für 1920×1080 2,9 ms (p95 3,2 ms). Die Messung am Handy folgt über den Messwerte-Bildschirm.
 
 ## 6. Evaluation
 

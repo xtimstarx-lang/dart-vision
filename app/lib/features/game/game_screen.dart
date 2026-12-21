@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/match_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../platform/screen_wake.dart';
 import '../../router.dart';
 import '../../widgets/dartboard_input.dart';
 import '../../widgets/field_grid_input.dart';
@@ -169,7 +170,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         ? l10n.gameSetLegInfo(s.setNumber, s.legNumber)
         : l10n.gameLegInfo(s.legNumber);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: Text('${settings.startScore} · $title'),
         actions: [
@@ -207,6 +208,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         ),
       ),
     );
+    return KeepScreenOn(child: scaffold);
   }
 }
 

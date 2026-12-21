@@ -3,9 +3,14 @@ import 'dart:io';
 
 import 'package:dartvision_app/app.dart';
 import 'package:dartvision_app/data/match_repository.dart';
+import 'package:dartvision_app/features/camera/camera_session.dart';
+import 'package:dartvision_app/platform/frame_processor.dart';
+import 'package:dartvision_app/platform/screen_wake.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_camera.dart';
 
 /// Keeps matches in memory. Every save goes through JSON, so the widget
 /// tests also cover serialisation. Real file access does not work inside
@@ -29,11 +34,20 @@ class MemoryMatchRepository extends MatchRepository {
   Future<void> delete(String id) async => files.remove(id);
 }
 
-/// The app wired to [repo].
-Widget testApp(MatchRepository repo) => ProviderScope(
-  overrides: [matchRepositoryProvider.overrideWithValue(repo)],
-  child: const DartVisionApp(),
-);
+/// The app wired to [repo] and, optionally, a fake [camera]. Frames are
+/// processed synchronously and the screen wake lock does nothing.
+Widget testApp(MatchRepository repo, {FakeCameraService? camera}) =>
+    ProviderScope(
+      overrides: [
+        matchRepositoryProvider.overrideWithValue(repo),
+        cameraServiceProvider.overrideWithValue(camera ?? FakeCameraService()),
+        frameProcessorFactoryProvider.overrideWithValue(
+          (config) async => InlineFrameProcessor(config),
+        ),
+        screenWakeProvider.overrideWithValue(ScreenWake((_) async {})),
+      ],
+      child: const DartVisionApp(),
+    );
 
 /// A typical phone screen in portrait (360 × 780 logical pixels).
 void usePhoneSize(WidgetTester tester) {

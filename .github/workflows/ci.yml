@@ -65,6 +65,16 @@ jobs:
       # android/app/build.gradle.kts). Schneller als ein Debug-Build und zum
       # Testen am Handy gedacht; die echte Signierung kommt mit Meilenstein 8.
       - run: flutter build apk --release
+      # Datenschutz: Die Release-App darf weder Internet noch Mikrofon oder
+      # Speicher anfordern (BAU_PROMPT.md, Abschnitt 10).
+      - name: Berechtigungen der APK prüfen
+        run: |
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$AAPT2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee permissions.txt
+          if grep -E 'INTERNET|RECORD_AUDIO|EXTERNAL_STORAGE' permissions.txt; then
+            echo "Unerwartete Berechtigung in der APK"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: DartVision-APK

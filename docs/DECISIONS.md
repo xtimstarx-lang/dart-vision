@@ -57,3 +57,36 @@ Die Spezifikation verlangt: wenigste Darts, dann bevorzugtes Doppel, dann Vorber
 ## 2026-12-20 · Integrationstest als Widget-Test (M2)
 
 Der verlangte Integrationstest „manuelles 501-Spiel“ läuft als Widget-Test durch die komplette App (Start → Einrichten → Spiel → Spielende → Statistik), mit einem Speicher im Arbeitsspeicher statt Dateien. Er braucht kein Handy und läuft deshalb bei jedem Push in der CI. Tests auf dem echten Gerät (`integration_test`) folgen ab M3, weil die Kamera ohne Gerät nicht testbar ist.
+
+## 2026-12-21 · Kamera-Pakete (M3)
+
+- `camera` 0.12.2 (offizielles Plugin, Android über CameraX, iOS über AVFoundation): Vorschau und Bildstrom.
+- `permission_handler` 13.1.1: Kamerarecht abfragen, „dauerhaft abgelehnt“ erkennen und die Systemeinstellungen öffnen. Das Kamera-Plugin allein kann auf Android „dauerhaft abgelehnt“ nicht von „abgelehnt“ unterscheiden.
+- `wakelock_plus` 1.8.2: Bildschirm bleibt an, solange Spiel oder Kamera laufen.
+
+Alle drei sind gepflegt (pub.dev-Punkte 150–160 von 160) und unterstützen Android und iOS. Flutter 3.50 baut iOS standardmäßig mit dem Swift Package Manager; `permission_handler` schaltet die Kamera-Abfrage dann selbst frei, weil `NSCameraUsageDescription` in `Info.plist` steht. Eine Podfile-Anpassung ist nicht nötig.
+
+## 2026-12-21 · 720p-Bildstrom und Bewegung auf 1/4 Auflösung (M3)
+
+Die Kamera liefert `ResolutionPreset.high` (720p) im YUV-Format; die Y-Ebene ist bereits das Graustufenbild. Die Bewegung wird auf etwa 320 Pixel Breite gemessen (Faktor 4 bei 720p). Ob 1080p die Pfeilerkennung verbessert, wird in M6 gemessen; der Benchmark zeigt, dass auch 1080p für die Bewegung schnell genug wäre.
+
+## 2026-12-21 · Schwelle des Bewegungsmaßes (M3)
+
+Die Spezifikation nennt „Median + 4·MAD“. Wörtlich auf die Beträge der Differenzen angewandt, liegt die Schwelle bei starkem Rauschen nur bei etwa 2,3 σ; rechnerisch gelten dann rund 2 % der Pixel als bewegt, obwohl sich nichts bewegt. Ein synthetischer Test mit starkem Rauschen (σ = 40) meldete tatsächlich Bewegung. Umgesetzt ist deshalb: Median m der vorzeichenbehafteten Differenzen, MAD = Median von |d − m|, σ ≈ 1,4826 · MAD, Schwelle T = max(6, 4 · σ), bewegt ist ein Pixel bei |d − m| > T. Das Abziehen von m hat einen zweiten Vorteil: Wird das ganze Bild heller oder dunkler (Belichtungsautomatik, Wolke), zählt das nicht als Bewegung. T wird über die ruhigen Bilder der letzten 2 s gemittelt (Median), damit ein Wurf die Schwelle nicht selbst anhebt.
+
+## 2026-12-21 · Bilder verwerfen statt stauen (M3)
+
+Ist das Verarbeitungs-Isolate noch beschäftigt, wird ein neues Kamerabild sofort verworfen. Eine Warteschlange würde nur dafür sorgen, dass die Ergebnisse immer älter werden. Die Zahl der verworfenen Bilder steht im Messwerte-Bildschirm. Das Kamerabild wird genau einmal kopiert (als `TransferableTypedData`), und zwar nur, wenn es auch verarbeitet wird.
+
+## 2026-12-21 · Aufzeichnungsformat für Bildfolgen (M3)
+
+Ein Ordner mit einer PGM-Datei (Graustufen, „P5“) pro Bild und einer `sequence.json` mit Dateinamen, Zeitstempeln und Metadaten. PGM ist trivial zu lesen und zu schreiben (kein zusätzliches Paket), und Python (Pillow, OpenCV) öffnet es direkt. Der Aufnahmemodus in M5 schreibt dieses Format, `bin/eval_sequences.dart` und die Tests lesen es.
+
+## 2026-12-21 · „Ganze Scheibe sichtbar“ vorerst per Häkchen (M3)
+
+Eine automatische Prüfung braucht die Lage der Scheibe im Bild, die erst die Kalibrierung (M4) liefert. Bis dahin bestätigt der Nutzer im Setup-Assistenten, dass die Scheibe zwischen den beiden Kreisen der Schablone liegt. Die Kreise stehen für 50 % und 92 % der kürzeren Bildseite.
+
+## 2026-12-21 · Berechtigungen der Android-App (M3)
+
+Das Kamera-Plugin (CameraX) meldet für Videoaufnahmen auch Mikrofon- und Speicherrechte an. DartVision braucht beides nicht; die Rechte werden im Manifest mit `tools:node="remove"` entfernt. Die CI prüft nach jedem Build mit `aapt2`, dass die Release-APK weder Internet noch Mikrofon noch Speicher anfordert.
+
