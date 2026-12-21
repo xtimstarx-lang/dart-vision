@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'gray_frame.dart';
 import 'image_ops.dart';
 import 'image_point.dart';
@@ -47,6 +49,8 @@ class VisionPipeline {
   List<ImagePoint>? _region;
   int _maskWidth = -1;
   int _maskHeight = -1;
+  bool _keepSequence = false;
+  final Queue<GrayFrame> _sequence = Queue();
 
   /// Current settings.
   VisionConfig get config => _motion.config;
@@ -66,6 +70,18 @@ class VisionPipeline {
     _motion.mask = null;
   }
 
+  /// Whether the shrunk frames of the last [VisionConfig.sequenceMicros]
+  /// are kept (for recordings, see [takeSequence]).
+  bool get keepSequence => _keepSequence;
+  set keepSequence(bool on) {
+    _keepSequence = on;
+    if (!on) _sequence.clear();
+  }
+
+  /// The kept frames, oldest first: shrunk like for the motion measurement
+  /// (about 1/4 resolution) but not smoothed.
+  List<GrayFrame> takeSequence() => List.of(_sequence);
+
   /// Processes one frame.
   PipelineResult process(GrayFrame frame) {
     _watch
@@ -73,6 +89,7 @@ class VisionPipeline {
       ..start();
     _updateMask(frame);
     final motion = _motion.update(frame);
+    if (_keepSequence) _keep(frame.timestampMicros);
     _watch.stop();
     return PipelineResult(
       timestampMicros: frame.timestampMicros,
@@ -84,7 +101,17 @@ class VisionPipeline {
   }
 
   /// Forgets all state (e.g. after the camera restarted).
-  void reset() => _motion.reset();
+  void reset() {
+    _motion.reset();
+    _sequence.clear();
+  }
+
+  void _keep(int t) {
+    _sequence.add(_motion.lastShrunk!);
+    while (_sequence.first.timestampMicros < t - config.sequenceMicros) {
+      _sequence.removeFirst();
+    }
+  }
 
   /// Builds the motion mask from [region] for the shrunk size of [frame]
   /// (again whenever that size changes).

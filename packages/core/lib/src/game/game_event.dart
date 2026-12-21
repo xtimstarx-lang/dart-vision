@@ -1,5 +1,6 @@
 import '../board/board_point.dart';
 import '../board/dart_field.dart';
+import '../recording/capture.dart';
 
 /// Where a dart's score came from.
 enum DartSource {
@@ -35,6 +36,11 @@ sealed class GameEvent {
                   (json['x']! as num).toDouble(),
                   (json['y']! as num).toDouble(),
                 ),
+          prediction: json['prediction'] == null
+              ? null
+              : Prediction.fromJson(
+                  json['prediction']! as Map<String, Object?>,
+                ),
         ),
         'endTurn' => TurnEnded(auto: json['auto'] == true),
         _ => throw FormatException('Unknown game event', json),
@@ -52,6 +58,7 @@ final class DartThrown extends GameEvent {
     this.source = DartSource.manual,
     this.confidence,
     this.point,
+    this.prediction,
   });
 
   /// Field the dart scored.
@@ -66,9 +73,17 @@ final class DartThrown extends GameEvent {
   /// Where the dart hit in board millimetres, if known.
   final BoardPoint? point;
 
+  /// What the detection said, kept through corrections so the evaluation
+  /// can compare it with the final [field] (from M6 on).
+  final Prediction? prediction;
+
   /// Copy with a different field, e.g. after a manual correction.
-  DartThrown corrected(DartField newField) =>
-      DartThrown(newField, source: DartSource.manual, point: point);
+  DartThrown corrected(DartField newField) => DartThrown(
+    newField,
+    source: DartSource.manual,
+    point: point,
+    prediction: prediction,
+  );
 
   @override
   Map<String, Object?> toJson() => {
@@ -78,6 +93,7 @@ final class DartThrown extends GameEvent {
     if (confidence != null) 'confidence': confidence,
     if (point != null) 'x': point!.x,
     if (point != null) 'y': point!.y,
+    if (prediction != null) 'prediction': prediction!.toJson(),
   };
 }
 

@@ -68,6 +68,7 @@ class MotionDetector {
   VisionConfig config;
 
   Uint8List? _mask;
+  GrayFrame? _lastShrunk;
   Uint8List? _current;
   Uint8List? _previous;
   Uint16List? _scratch;
@@ -82,6 +83,9 @@ class MotionDetector {
 
   /// Height of the frames the motion is measured on (0 before the first).
   int get height => _height;
+
+  /// The last frame after shrinking, before smoothing (its own buffer).
+  GrayFrame? get lastShrunk => _lastShrunk;
 
   /// Shrink factor used for frames [frameWidth] pixels wide.
   int factorFor(int frameWidth) =>
@@ -101,7 +105,17 @@ class MotionDetector {
   /// Processes the next frame.
   MotionSample update(GrayFrame frame) {
     final factor = factorFor(frame.width);
-    final small = frame.downscaled(factor);
+    var small = frame.downscaled(factor);
+    if (identical(small.bytes, frame.bytes)) {
+      // Not shrunk: copy, the caller may reuse the frame's buffer.
+      small = GrayFrame(
+        width: small.width,
+        height: small.height,
+        bytes: Uint8List.fromList(small.bytes),
+        timestampMicros: small.timestampMicros,
+      );
+    }
+    _lastShrunk = small;
     final n = small.width * small.height;
     if (small.width != _width || small.height != _height) {
       _width = small.width;

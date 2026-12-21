@@ -10,6 +10,9 @@ class VisionConfig {
     this.noiseFactor = 4,
     this.thresholdWindowMicros = 2000000,
     this.motionFraction = 0.003,
+    this.settleMicros = 400000,
+    this.longMotionMicros = 1500000,
+    this.sequenceMicros = 2000000,
   });
 
   /// Restores a configuration from [toJson]; missing keys keep defaults.
@@ -25,6 +28,11 @@ class VisionConfig {
           d.thresholdWindowMicros,
       motionFraction:
           (json['motionFraction'] as num?)?.toDouble() ?? d.motionFraction,
+      settleMicros: (json['settleMicros'] as num?)?.toInt() ?? d.settleMicros,
+      longMotionMicros:
+          (json['longMotionMicros'] as num?)?.toInt() ?? d.longMotionMicros,
+      sequenceMicros:
+          (json['sequenceMicros'] as num?)?.toInt() ?? d.sequenceMicros,
     );
   }
 
@@ -46,6 +54,17 @@ class VisionConfig {
   /// Share of changed pixels (0–1) from which a frame counts as "moving".
   final double motionFraction;
 
+  /// A throw counts as finished once the picture has been still for this
+  /// long (spec: 300–500 ms). Two darts thrown within this time merge.
+  final int settleMicros;
+
+  /// Motion longer than this is marked as long (a hand in the picture,
+  /// darts being pulled) rather than a single dart.
+  final int longMotionMicros;
+
+  /// Length of the gray image sequence kept for recordings.
+  final int sequenceMicros;
+
   /// A copy with the given values replaced.
   VisionConfig copyWith({
     int? motionWidth,
@@ -53,12 +72,18 @@ class VisionConfig {
     double? noiseFactor,
     int? thresholdWindowMicros,
     double? motionFraction,
+    int? settleMicros,
+    int? longMotionMicros,
+    int? sequenceMicros,
   }) => VisionConfig(
     motionWidth: motionWidth ?? this.motionWidth,
     minDiffThreshold: minDiffThreshold ?? this.minDiffThreshold,
     noiseFactor: noiseFactor ?? this.noiseFactor,
     thresholdWindowMicros: thresholdWindowMicros ?? this.thresholdWindowMicros,
     motionFraction: motionFraction ?? this.motionFraction,
+    settleMicros: settleMicros ?? this.settleMicros,
+    longMotionMicros: longMotionMicros ?? this.longMotionMicros,
+    sequenceMicros: sequenceMicros ?? this.sequenceMicros,
   );
 
   /// JSON representation (stored with recordings and settings).
@@ -68,6 +93,9 @@ class VisionConfig {
     'noiseFactor': noiseFactor,
     'thresholdWindowMicros': thresholdWindowMicros,
     'motionFraction': motionFraction,
+    'settleMicros': settleMicros,
+    'longMotionMicros': longMotionMicros,
+    'sequenceMicros': sequenceMicros,
   };
 
   @override
@@ -77,7 +105,10 @@ class VisionConfig {
       other.minDiffThreshold == minDiffThreshold &&
       other.noiseFactor == noiseFactor &&
       other.thresholdWindowMicros == thresholdWindowMicros &&
-      other.motionFraction == motionFraction;
+      other.motionFraction == motionFraction &&
+      other.settleMicros == settleMicros &&
+      other.longMotionMicros == longMotionMicros &&
+      other.sequenceMicros == sequenceMicros;
 
   @override
   int get hashCode => Object.hash(
@@ -86,5 +117,8 @@ class VisionConfig {
     noiseFactor,
     thresholdWindowMicros,
     motionFraction,
+    settleMicros,
+    longMotionMicros,
+    sequenceMicros,
   );
 }

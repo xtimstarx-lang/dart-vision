@@ -120,6 +120,43 @@ class SequenceWriter {
   }
 }
 
+/// The files of a sequence (PGM frames and `sequence.json`, the same layout
+/// as [SequenceWriter]) as bytes, for writers that do not use `dart:io`
+/// directly (e.g. the app's recording store).
+Map<String, Uint8List> sequenceFiles(
+  List<GrayFrame> frames, {
+  Map<String, Object?> metadata = const {},
+}) {
+  final files = <String, Uint8List>{};
+  final index = <Map<String, Object?>>[];
+  for (var i = 0; i < frames.length; i++) {
+    final name = '${i.toString().padLeft(6, '0')}.pgm';
+    files[name] = encodePgm(frames[i]);
+    index.add({'file': name, 't': frames[i].timestampMicros});
+  }
+  files['sequence.json'] = utf8.encode(
+    const JsonEncoder.withIndent('  ').convert({
+      'version': 1,
+      'format': 'pgm',
+      'metadata': metadata,
+      'frames': index,
+    }),
+  );
+  return files;
+}
+
+/// Reads the frames of a sequence from its files (see [sequenceFiles]).
+List<GrayFrame> framesFromSequenceFiles(Map<String, Uint8List> files) {
+  final index =
+      jsonDecode(utf8.decode(files['sequence.json']!)) as Map<String, Object?>;
+  return [
+    for (final e
+        in (index['frames']! as List<Object?>).cast<Map<String, Object?>>())
+      decodePgm(files[e['file']! as String]!)
+          .withTimestamp((e['t']! as num).toInt()),
+  ];
+}
+
 /// Plays back a sequence written by [SequenceWriter].
 class SequenceFrameSource implements FrameSource {
   /// Reads from [directory]. With [realTime] the frames come at their
