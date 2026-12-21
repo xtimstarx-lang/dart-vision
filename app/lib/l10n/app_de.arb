@@ -296,7 +296,6 @@
   "setupGuideButton": "Ausführliche Anleitung",
   "setupBoardVisible": "Die ganze Scheibe ist im Bild",
   "setupContinue": "Weiter zur Kalibrierung",
-  "setupCalibrationLater": "Die Kalibrierung kommt mit dem nächsten Update.",
   "setupDebug": "Messwerte",
   "guideTitle": "Aufbauanleitung",
   "guideIntro": "DartVision braucht nur dein Handy. Es steht fest neben der Scheibe und schaut schräg auf sie, so sieht die Kamera die Pfeile von der Seite.",
@@ -313,8 +312,10 @@
   "guideLightText": "Gleichmäßiges Licht hilft sehr. Ein LED-Ring um die Scheibe ist ideal, aber keine Pflicht. Vermeide Sonnenlicht, das wandert, und Lampen, die harte Schatten werfen.",
   "guidePowerTitle": "6. Strom",
   "guidePowerText": "Die Kamera braucht viel Akku. Für längere Spiele das Handy ans Ladekabel hängen.",
+  "guideCalibrationTitle": "7. Kalibrieren",
+  "guideCalibrationText": "Tippe im Kalibrier-Bildschirm vier Stellen auf der Außenkante des Doppelrings an, jeweils an einer Segmentgrenze: K1 zwischen 20 und 1, K2 zwischen 6 und 10, K3 zwischen 3 und 19, K4 zwischen 11 und 14 (im Uhrzeigersinn). Lass den Finger liegen und schieb ihn, dann zeigt eine Lupe die Stelle vergrößert. Zur Kontrolle kannst du die Bullmitte antippen: Liegt sie mehr als 3 mm daneben, prüfe die vier Punkte. Danach liegt ein Drahtmodell über dem Bild; es muss genau auf den Drähten der Scheibe liegen.",
   "debugTitle": "Messwerte Kamera",
-  "debugResolution": "Auflösung",
+  "debugResolution": "Vorschau",
   "debugSensor": "Sensor-Ausrichtung",
   "debugCameraFps": "Kamerabilder pro Sekunde",
   "debugProcessedFps": "Verarbeitet pro Sekunde",
@@ -352,5 +353,97 @@
   "debugReset": "Standardwerte",
   "debugLog": "Protokoll",
   "debugLogEmpty": "Noch keine Einträge.",
-  "debugWaiting": "Warte auf Bilder …"
+  "debugWaiting": "Warte auf Bilder …",
+  "setupRecalibrate": "Neu kalibrieren",
+  "setupLastCalibration": "Letzte Kalibrierung vom {date} verwenden? Prüfe, ob das Drahtmodell auf den Drähten der Scheibe liegt.",
+  "@setupLastCalibration": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setupUseCalibration": "Verwenden",
+  "setupCalibrated": "Kalibriert. Das Drahtmodell sollte genau auf den Drähten der Scheibe liegen, sonst bitte neu kalibrieren.",
+  "setupExposureLocked": "Belichtung und Fokus sind gesperrt.",
+  "setupExposureNotLocked": "Belichtung und Fokus ließen sich nicht sperren. Helligkeitsänderungen werden bei der Bewegungsmessung ausgeglichen.",
+  "calibrationTitle": "Kalibrieren",
+  "calibrationFreezing": "Bild wird eingefroren …",
+  "calibrationTapPoint": "Tippe auf K{n}: Außenkante des Doppelrings an der Grenze zwischen {a} und {b}.",
+  "@calibrationTapPoint": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "calibrationDragHint": "Finger auflegen und schieben: Die Lupe zeigt die Stelle vergrößert. Punkte lassen sich später verschieben.",
+  "calibrationTapBull": "Zur Kontrolle kannst du noch die Bullmitte antippen.",
+  "calibrationCheckWires": "Liegt das Drahtmodell auf den Drähten der Scheibe? Dann bestätigen.",
+  "calibrationFixPoints": "Etwas stimmt noch nicht. Ziehe die Punkte an die richtige Stelle oder lösche sie.",
+  "calibrationIssueCollinear": "Drei Punkte liegen fast auf einer Linie. Prüfe, ob du die richtigen Stellen angetippt hast.",
+  "calibrationIssueOrder": "Die Reihenfolge stimmt nicht. K1 bis K4 liegen im Uhrzeigersinn: 20/1, 6/10, 3/19, 11/14.",
+  "calibrationIssueDegenerate": "Aus diesen Punkten lässt sich keine Abbildung berechnen.",
+  "calibrationIssueOutside": "Laut Kalibrierung liegt die Scheibe nicht ganz im Bild. Richte das Handy so aus, dass die ganze Scheibe zu sehen ist.",
+  "calibrationBullOk": "Bullmitte passt: {mm} mm Abweichung.",
+  "@calibrationBullOk": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationBullWarning": "Die Bullmitte liegt {mm} mm neben der berechneten Mitte (ab 3 mm ungenau). Prüfe die vier Punkte mit der Lupe.",
+  "@calibrationBullWarning": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationBullLabel": "Bull",
+  "calibrationNudge": "{point} fein verschieben",
+  "@calibrationNudge": {
+    "placeholders": {
+      "point": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationNudgeLeft": "Nach links",
+  "calibrationNudgeUp": "Nach oben",
+  "calibrationNudgeDown": "Nach unten",
+  "calibrationNudgeRight": "Nach rechts",
+  "calibrationUndo": "Letzten Punkt löschen",
+  "calibrationClear": "Alle Punkte löschen",
+  "calibrationRefreeze": "Neues Bild aufnehmen",
+  "calibrationConfirm": "Bestätigen",
+  "calibrationSaved": "Kalibrierung gespeichert.",
+  "calibrationSaveFailed": "Die Kalibrierung gilt, ließ sich aber nicht speichern: {error}",
+  "@calibrationSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationDiagram": "Scheibengrafik, markiert ist {point}",
+  "@calibrationDiagram": {
+    "placeholders": {
+      "point": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationPictureSemantics": "Eingefrorenes Kamerabild. Tippe die Kalibrierpunkte an.",
+  "debugFrame": "Bildstrom / Drehung",
+  "debugExposure": "Belichtung und Fokus",
+  "debugLocked": "gesperrt",
+  "debugAuto": "automatisch"
 }

@@ -95,6 +95,11 @@ abstract class CameraHandle {
   /// Starts delivering frames to [onFrame], on the UI isolate.
   void startFrames(void Function(CameraFrame frame) onFrame);
 
+  /// Locks (or releases) exposure and focus, so the automatic does not
+  /// change the picture after calibration. Returns `false` when the camera
+  /// does not support it.
+  Future<bool> setExposureAndFocusLocked(bool locked);
+
   /// Stops frames and releases the camera.
   Future<void> close();
 }

@@ -33,7 +33,7 @@ Die ganze Scheibe bis zum äußeren Doppelring muss im Bild sein und mindestens 
 
 ## 4. Festhalten
 
-Das Handy muss fest stehen: Stativ, Klemmhalterung oder ein Regal. Nach der Kalibrierung darf es sich nicht mehr bewegen. Rutscht es doch, merkt die App das (ab Meilenstein 6) und bittet um eine neue Kalibrierung.
+Das Handy muss fest stehen: Stativ, Klemmhalterung oder ein Regal. Nach der Kalibrierung darf es sich nicht mehr bewegen. Rutscht es doch, merkt die App das (ab Meilenstein 6) und bittet um eine neue Kalibrierung. Bis dahin: Liegt das Drahtmodell im Setup-Assistenten nicht mehr auf den Drähten, neu kalibrieren.
 
 ## 5. Licht
 
@@ -42,3 +42,7 @@ Gleichmäßiges Licht hilft sehr. Ein LED-Ring um die Scheibe ist ideal, aber ke
 ## 6. Strom
 
 Die Kamera braucht viel Akku. Für längere Spiele das Handy ans Ladekabel hängen.
+
+## 7. Kalibrieren
+
+Tippe im Kalibrier-Bildschirm vier Stellen auf der Außenkante des Doppelrings an, jeweils an einer Segmentgrenze: K1 zwischen 20 und 1, K2 zwischen 6 und 10, K3 zwischen 3 und 19, K4 zwischen 11 und 14 (im Uhrzeigersinn). Lass den Finger liegen und schieb ihn, dann zeigt eine Lupe die Stelle vergrößert. Zur Kontrolle kannst du die Bullmitte antippen: Liegt sie mehr als 3 mm daneben, prüfe die vier Punkte. Danach liegt ein Drahtmodell über dem Bild; es muss genau auf den Drähten der Scheibe liegen.

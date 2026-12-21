@@ -31,4 +31,51 @@ void main() {
       0,
     );
   });
+
+  test('motion only counts inside the region', () {
+    final scene = SyntheticScene(width: 1280, height: 720);
+    // Left half of the frame.
+    const left = [
+      ImagePoint(0, 0),
+      ImagePoint(640, 0),
+      ImagePoint(640, 720),
+      ImagePoint(0, 720),
+    ];
+    final p = VisionPipeline()..region = left;
+    expect(p.region, left);
+    p.process(scene.frame());
+    final outside = p.process(
+      scene.frame(timestampMicros: 33333, rects: [(900, 300, 200, 100, 250)]),
+    );
+    expect(outside.motion.isMoving, isFalse);
+    final inside = p.process(
+      scene.frame(timestampMicros: 66666, rects: [(200, 300, 200, 100, 250)]),
+    );
+    expect(inside.motion.isMoving, isTrue);
+
+    // A smaller motion resolution rebuilds the mask; no region measures all.
+    p
+      ..config = const VisionConfig(motionWidth: 160)
+      ..reset();
+    p.process(scene.frame(timestampMicros: 99999));
+    expect(
+      p
+          .process(
+            scene.frame(
+              timestampMicros: 133332,
+              rects: [(900, 300, 200, 100, 250)],
+            ),
+          )
+          .motion
+          .isMoving,
+      isFalse,
+    );
+    // Without a region, the block disappearing on the right counts.
+    p.region = null;
+    expect(p.region, isNull);
+    expect(
+      p.process(scene.frame(timestampMicros: 166665)).motion.isMoving,
+      isTrue,
+    );
+  });
 }

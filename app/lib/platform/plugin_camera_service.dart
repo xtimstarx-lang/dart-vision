@@ -105,6 +105,28 @@ class _PluginCameraHandle implements CameraHandle {
   }
 
   @override
+  Future<bool> setExposureAndFocusLocked(bool locked) async {
+    var ok = true;
+    try {
+      await _controller.setExposureMode(
+        locked ? ExposureMode.locked : ExposureMode.auto,
+      );
+    } on CameraException catch (e) {
+      ok = false;
+      appLog.warning('camera', 'Belichtung ließ sich nicht umstellen', e);
+    }
+    try {
+      await _controller.setFocusMode(
+        locked ? FocusMode.locked : FocusMode.auto,
+      );
+    } on CameraException catch (e) {
+      ok = false;
+      appLog.warning('camera', 'Fokus ließ sich nicht umstellen', e);
+    }
+    return ok;
+  }
+
+  @override
   Future<void> close() async {
     try {
       if (_controller.value.isStreamingImages) {

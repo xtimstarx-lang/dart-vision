@@ -46,6 +46,12 @@ class FakeCameraHandle implements CameraHandle {
   void Function(CameraFrame)? _onFrame;
   bool closed = false;
 
+  /// Whether exposure and focus are locked.
+  bool locked = false;
+
+  /// Whether locking works on this "camera".
+  bool canLock = true;
+
   @override
   CameraInfo get info => const CameraInfo(
     name: 'fake',
@@ -57,14 +63,21 @@ class FakeCameraHandle implements CameraHandle {
   @override
   Widget buildPreview() => const SizedBox(
     key: Key('fakePreview'),
-    width: 320,
-    height: 180,
+    width: 180,
+    height: 320,
     child: ColoredBox(color: Color(0xFF404040)),
   );
 
   @override
   void startFrames(void Function(CameraFrame frame) onFrame) =>
       _onFrame = onFrame;
+
+  @override
+  Future<bool> setExposureAndFocusLocked(bool locked) async {
+    if (!canLock) return false;
+    this.locked = locked;
+    return true;
+  }
 
   @override
   Future<void> close() async => closed = true;

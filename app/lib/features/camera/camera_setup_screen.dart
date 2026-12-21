@@ -1,18 +1,25 @@
 import 'dart:async';
 
+import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/calibration_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/screen_wake.dart';
 import '../../router.dart';
+import '../calibration/calibration_controller.dart';
+import '../calibration/frame_painting.dart';
+import '../game/format.dart';
 import 'board_template_painter.dart';
 import 'camera_session.dart';
 import 'camera_view.dart';
 
 /// Setup assistant (screen 3): live picture with the board template, hints
-/// for placing the phone and a check that the picture is still.
+/// for placing the phone and a check that the picture is still. Offers the
+/// last calibration (with its wire model over the live picture) and leads
+/// to the calibration; once calibrated it shows the wire model live.
 class CameraSetupScreen extends StatelessWidget {
   /// Creates the screen.
   const CameraSetupScreen({super.key});
@@ -58,10 +65,41 @@ class _CameraSetupBodyState extends ConsumerState<_CameraSetupBody> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final status = ref.watch(cameraSessionProvider).status;
-    final stats = ref.read(cameraSessionProvider.notifier).stats;
+    final session = ref.read(cameraSessionProvider.notifier);
+    final stats = session.stats;
     final running = status == CameraStatus.running;
     final steady =
         running && stats.last != null && stats.stillFor >= _stillAfter;
+    final active = ref.watch(calibrationProvider);
+    final saved = ref.watch(savedCalibrationProvider).value;
+    final frame = session.frameSize;
+    final rotation = session.displayRotation;
+    // The last calibration only fits if the camera delivers the same size.
+    final offer =
+        running &&
+            active == null &&
+            saved != null &&
+            frame != null &&
+            saved.matchesImage(frame.$1, frame.$2)
+        ? saved
+        : null;
+    final shown = active ?? offer;
+
+    final Widget overlay;
+    if (running && shown != null && rotation != null) {
+      overlay = CustomPaint(
+        key: const Key('wireOverlay'),
+        painter: WireModelPainter(
+          wires: WireModel.of(shown),
+          rotation: rotation,
+          color: theme.colorScheme.secondary,
+        ),
+      );
+    } else {
+      overlay = CustomPaint(
+        painter: BoardTemplatePainter(color: theme.colorScheme.primary),
+      );
+    }
 
     Widget hint(IconData icon, String text) =>
         ListTile(dense: true, leading: Icon(icon), title: Text(text));
@@ -82,16 +120,48 @@ class _CameraSetupBodyState extends ConsumerState<_CameraSetupBody> {
         child: ListView(
           padding: const EdgeInsets.all(12),
           children: [
-            Center(
-              child: CameraView(
-                overlay: CustomPaint(
-                  painter: BoardTemplatePainter(
+            Center(child: CameraView(overlay: overlay)),
+            if (running && active != null)
+              Card(
+                key: const Key('calibratedCard'),
+                child: ListTile(
+                  leading: Icon(
+                    Icons.check_circle,
                     color: theme.colorScheme.primary,
+                  ),
+                  title: Text(l10n.setupCalibrated),
+                  subtitle: Text(
+                    session.exposureLocked
+                        ? l10n.setupExposureLocked
+                        : l10n.setupExposureNotLocked,
                   ),
                 ),
               ),
-            ),
-            if (running) ...[
+            if (offer != null)
+              Card(
+                key: const Key('lastCalibrationCard'),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.setupLastCalibration(
+                          formatDateTime(offer.createdAt),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton.tonal(
+                        key: const Key('useLastCalibration'),
+                        onPressed: () =>
+                            ref.read(calibrationProvider.notifier).use(offer),
+                        child: Text(l10n.setupUseCalibration),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (running && shown == null) ...[
               const SizedBox(height: 8),
               Text(l10n.setupTemplateHint, textAlign: TextAlign.center),
               const SizedBox(height: 8),
@@ -135,15 +205,15 @@ class _CameraSetupBodyState extends ConsumerState<_CameraSetupBody> {
             const SizedBox(height: 8),
             FilledButton.icon(
               key: const Key('toCalibration'),
-              icon: const Icon(Icons.arrow_forward),
-              label: Text(l10n.setupContinue),
+              icon: Icon(active == null ? Icons.arrow_forward : Icons.refresh),
+              label: Text(
+                active == null ? l10n.setupContinue : l10n.setupRecalibrate,
+              ),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),
-              onPressed: running && _boardVisible
-                  ? () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.setupCalibrationLater)),
-                    )
+              onPressed: running && (_boardVisible || active != null)
+                  ? () => context.push(Routes.calibration)
                   : null,
             ),
           ],

@@ -55,9 +55,23 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ Android: Mikrofon- und Speicherrechte des Kamera-Plugins entfernt; CI prüft, dass die APK kein Internet, Mikrofon und keinen Speicher anfordert
 - ✅ App: 29 Tests grün (Berechtigungen, Lebenszyklus, Teilen der Kamera, Isolate)
 - ⬜ Am Handy prüfen (Tim): Vorschau stabil, mindestens 15 verarbeitete Bilder pro Sekunde im Messwerte-Bildschirm, Speicher nach 10 Minuten nicht gewachsen, Kamera nach Verlassen frei
-- ⬜ „Ganze Scheibe sichtbar“ prüft vorerst der Nutzer per Häkchen; automatisch ab M4 über die Kalibrierung
+- ⬜ „Ganze Scheibe sichtbar“ prüft vorerst der Nutzer per Häkchen; nach der Kalibrierung prüft die App, ob der Rand der Scheibe im Bild liegt
 - ⬜ iOS-Build einmal über die CI anstoßen (macOS-Runner)
-## M4 Kalibrierung ⬜
+
+## M4 Kalibrierung 🟡
+
+- ✅ Core: Homographie per DLT mit Hartley-Normalisierung, Gauß mit Pivotisierung, Ausgleichsrechnung ab 5 Punkten, Inverse, JSON
+- ✅ Core: Kalibrierung aus K1–K4 (+ Bull) mit Prüfungen (Reihenfolge, Linie, Determinante, Scheibe im Bild), Bull-Abweichung in mm mit Warnung ab 3 mm, Drahtmodell, Umriss als Polygon
+- ✅ Core: Bewegung zählt nach der Kalibrierung nur im Bereich der Scheibe (`VisionPipeline.region`)
+- ✅ Tests mit synthetischer Lochkamera: Rekonstruktion besser als 10⁻⁶, mit 0,5 px Rauschen im Mittel 0,42 mm, 95 % unter 0,91 mm (Ausreißer in THESIS_NOTES.md)
+- ✅ Core: 154 Tests grün, Zeilenabdeckung 97,5 %
+- ✅ Kalibrier-Bildschirm (Bildschirm 4): eingefrorenes Bild aus dem Bildstrom, Punkte antippen oder mit dem Finger setzen, 3-fach-Lupe, Punkte verschiebbar und pixelweise mit Pfeiltasten, Scheibengrafik zeigt den nächsten Punkt, Drahtmodell und Prüfmeldungen, „Neues Bild“, Rückgängig
+- ✅ Speicherung als JSON; der Setup-Assistent bietet „Letzte Kalibrierung verwenden?“ mit Drahtmodell über der Vorschau an, wenn die Bildgröße passt
+- ✅ Nach der Kalibrierung: Drahtmodell live über der Vorschau, Belichtung und Fokus gesperrt (auch nach dem Zurückkommen aus dem Hintergrund), Hinweis, falls das Handy das nicht kann
+- ✅ Kamerabildschirme im Hochformat; Messwerte-Bildschirm zeigt Bildstrom-Größe, Drehung und Belichtungssperre
+- ✅ App: 42 Tests grün (kompletter Kalibrierablauf, falsche Reihenfolge, Verschieben mit Lupe, Pfeiltasten, gespeicherte Kalibrierung, Hintergrund)
+- ⬜ Am Handy prüfen (Tim): eingefrorenes Bild steht genauso wie die Vorschau; Drahtmodell liegt auf den Drähten (Screenshot für die Arbeit); Bull-Abweichung unter 3 mm; nach dem Bestätigen zeigt der Messwerte-Bildschirm „gesperrt“
+- ⬜ Querformat für die Kamerabildschirme (siehe DECISIONS.md)
 ## M5 Aufnahme, Labeln, Auswertung ⬜
 ## M6 Klassische Wurferkennung ⬜
 ## M7 KI-Modell ⬜

@@ -156,8 +156,10 @@ void main() {
     final fps = tester.widget<Text>(find.byKey(const Key('debugProcessedFps')));
     expect(double.parse(fps.data!), closeTo(30, 1));
     expect(find.text('fake', skipOffstage: false), findsNothing);
-    expect(find.text('640 × 360'), findsNothing); // frames arrived: 320 × 180
-    expect(find.text('320 × 180'), findsOneWidget);
+    expect(find.text('640 × 360'), findsOneWidget); // preview
+    // Frames arrive in sensor orientation and are turned for the screen.
+    expect(textOf(tester, 'debugFrame'), '320 × 180 / 90°');
+    expect(textOf(tester, 'debugExposure'), 'automatisch');
 
     // Leaving the debug screen keeps the camera for the setup assistant.
     await tester.tap(find.byTooltip('Zurück'));
@@ -184,10 +186,8 @@ void main() {
     expect(tester.widget<ButtonStyleButton>(button).onPressed, isNotNull);
     await tester.tap(button);
     await settle(tester);
-    expect(
-      find.text('Die Kalibrierung kommt mit dem nächsten Update.'),
-      findsOne,
-    );
+    expect(find.text('Kalibrieren'), findsOne);
+    expect(find.text('Bild wird eingefroren …'), findsOne);
   });
 
   testWidgets('the setup guide opens from the assistant', (tester) async {

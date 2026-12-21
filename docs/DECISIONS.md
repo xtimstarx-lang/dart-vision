@@ -90,3 +90,22 @@ Eine automatische Prüfung braucht die Lage der Scheibe im Bild, die erst die Ka
 
 Das Kamera-Plugin (CameraX) meldet für Videoaufnahmen auch Mikrofon- und Speicherrechte an. DartVision braucht beides nicht; die Rechte werden im Manifest mit `tools:node="remove"` entfernt. Die CI prüft nach jedem Build mit `aapt2`, dass die Release-APK weder Internet noch Mikrofon noch Speicher anfordert.
 
+## 2026-12-21 · Kamerabildschirme im Hochformat (M4)
+
+Bildschirme mit Kamera (Setup-Assistent, Kalibrierung, Messwerte) halten das Handy im Hochformat (`OrientationLock`, gezählt wie die Bildschirmsperre). Dann ist die Drehung zwischen Kamerabild und Bildschirm fest, und Antippen, Lupe und Drahtmodell müssen nicht der Geräteausrichtung folgen. Die Spezifikation verlangt Hoch- und Querformat; für die übrigen Bildschirme gilt das weiter. Querformat für die Kamerabildschirme kommt, sobald die Umrechnung auf echten Handys geprüft ist (spätestens M8). Die Kalibrierung selbst hängt nicht davon ab: Sie rechnet in Sensorkoordinaten, und eine Drehung ändert weder Abstände noch den Umlaufsinn der Punkte.
+
+## 2026-12-21 · Drehung zwischen Bildstrom und Bildschirm (M4)
+
+Android liefert die Bilder in Sensor-Ausrichtung (Querformat, `sensorOrientation` meist 90°); das Kamera-Plugin für iOS dreht den Bildstrom dagegen auf die Geräteausrichtung. Regel (`DisplayRotation.portrait`): Ist das Bild breiter als hoch, wird es um `sensorOrientation` im Uhrzeigersinn gedreht; ist es schon hochkant, gar nicht. Das muss auf beiden Plattformen am Gerät bestätigt werden: Der Messwerte-Bildschirm zeigt Bildgröße und Drehung, und das eingefrorene Bild der Kalibrierung muss genauso aussehen wie die Vorschau. Das Drahtmodell über der Vorschau setzt außerdem voraus, dass Vorschau und Bildstrom denselben Bildausschnitt haben (beide 16:9 bei `ResolutionPreset.high`).
+
+## 2026-12-21 · Kalibrieren auf einem Bild aus dem Bildstrom (M4)
+
+Eingefroren wird das nächste Bild des Graustufen-Bildstroms in voller Auflösung, kein Foto über `takePicture`. Ein Foto hätte eine andere Auflösung und oft einen anderen Ausschnitt; die Punkte müssten umgerechnet werden. Nachteil: Das Bild ist grau. Für das Antippen der Drähte reicht das. Ein „Neues Bild“ behält die Punkte, solange die Bildgröße gleich bleibt, damit man nach einem kurzen Wackeln nicht neu anfangen muss.
+
+## 2026-12-21 · Bullpunkt als Kontrolle, Genauigkeitstest (M4)
+
+Mit fünf Punkten würde eine Ausgleichsrechnung den Fehler auf alle Punkte verteilen und dadurch verstecken. Deshalb wird die Bull-Abweichung mit der Homographie aus nur den vier Randpunkten gemessen; die endgültige Matrix nutzt danach alle fünf Punkte. Der Genauigkeitstest „0,5 px Rauschen < 1 mm“ prüft den mittleren Fehler je Kalibrierung und das 95-%-Quantil über alle Prüfpunkte; die Ausreißer (größter Wert 2,7 mm bei flachem Blick aus fast 1 m) stehen in THESIS_NOTES.md.
+
+## 2026-12-21 · Was nach der Kalibrierung gilt (M4)
+
+Bewegung zählt nur noch im Bereich der ganzen Scheibe mit Zahlenring (r = 225 mm), damit ein ankommender Pfeil schon vor dem Einschlag gesehen wird. Belichtung und Fokus werden gesperrt; wo das Handy das nicht kann, steht das im Setup-Assistenten, und die Bewegungsmessung gleicht Helligkeitsänderungen über den Median der Differenzen aus. Wer neu kalibriert, verlässt zuerst die alte Kalibrierung (Sperre aufgehoben), damit sich die Kamera auf das aktuelle Licht einstellt. Wird die neue nicht bestätigt, bietet der Assistent die gespeicherte wieder an.

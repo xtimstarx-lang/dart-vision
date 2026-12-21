@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:dartvision_app/app.dart';
+import 'package:dartvision_app/data/calibration_store.dart';
 import 'package:dartvision_app/data/match_repository.dart';
 import 'package:dartvision_app/features/camera/camera_session.dart';
 import 'package:dartvision_app/platform/frame_processor.dart';
+import 'package:dartvision_app/platform/orientation_lock.dart';
 import 'package:dartvision_app/platform/screen_wake.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,20 +38,60 @@ class MemoryMatchRepository extends MatchRepository {
   Future<void> delete(String id) async => files.remove(id);
 }
 
-/// The app wired to [repo] and, optionally, a fake [camera]. Frames are
-/// processed synchronously and the screen wake lock does nothing.
-Widget testApp(MatchRepository repo, {FakeCameraService? camera}) =>
-    ProviderScope(
-      overrides: [
-        matchRepositoryProvider.overrideWithValue(repo),
-        cameraServiceProvider.overrideWithValue(camera ?? FakeCameraService()),
-        frameProcessorFactoryProvider.overrideWithValue(
-          (config) async => InlineFrameProcessor(config),
-        ),
-        screenWakeProvider.overrideWithValue(ScreenWake((_) async {})),
-      ],
-      child: const DartVisionApp(),
-    );
+/// Keeps the calibration in memory, as JSON like the real store.
+class MemoryCalibrationStore extends CalibrationStore {
+  MemoryCalibrationStore([this.json]) : super(File('unused'));
+
+  Map<String, Object?>? json;
+  int saves = 0;
+
+  @override
+  Future<Calibration?> load() async {
+    final j = json;
+    return j == null ? null : Calibration.fromJson(j);
+  }
+
+  @override
+  Future<void> save(Calibration c) async {
+    saves++;
+    json = jsonDecode(jsonEncode(c.toJson())) as Map<String, Object?>;
+  }
+}
+
+/// Records the orientations the app asks for.
+class RecordingOrientation {
+  final List<List<DeviceOrientation>> calls = [];
+  late final OrientationLock lock = OrientationLock((o) async => calls.add(o));
+}
+
+/// The app wired to [repo] and, optionally, a fake [camera], a calibration
+/// store and an orientation recorder. Frames are processed synchronously
+/// and the screen wake lock does nothing.
+Widget testApp(
+  MatchRepository repo, {
+  FakeCameraService? camera,
+  CalibrationStore? calibrations,
+  RecordingOrientation? orientation,
+  List<InlineFrameProcessor>? processors,
+}) => ProviderScope(
+  overrides: [
+    matchRepositoryProvider.overrideWithValue(repo),
+    calibrationStoreProvider.overrideWithValue(
+      calibrations ?? MemoryCalibrationStore(),
+    ),
+    cameraServiceProvider.overrideWithValue(camera ?? FakeCameraService()),
+    frameProcessorFactoryProvider.overrideWithValue((config) async {
+      final p = InlineFrameProcessor(config);
+      processors?.add(p);
+      return p;
+    }),
+    screenWakeProvider.overrideWithValue(ScreenWake((_) async {})),
+    orientationLockProvider.overrideWithValue(
+      (orientation ?? RecordingOrientation()).lock,
+    ),
+  ],
+  child: const DartVisionApp(),
+);
 
 /// A typical phone screen in portrait (360 × 780 logical pixels).
 void usePhoneSize(WidgetTester tester) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../platform/camera_service.dart';
 import '../../platform/frame_processor.dart';
 import '../../platform/plugin_camera_service.dart';
 import '../../platform/vision_worker.dart';
+import '../calibration/calibration_controller.dart';
 import 'vision_stats.dart';
 
 /// Where the camera stands.
@@ -68,6 +70,10 @@ final frameProcessorFactoryProvider = Provider<FrameProcessorFactory>(
 /// Opens and closes the back camera, feeds its frames into the vision
 /// pipeline and releases the camera while the app is in the background.
 ///
+/// It follows [calibrationProvider]: with a calibration, motion only counts
+/// on the board and exposure and focus are locked (again after every
+/// restart of the camera).
+///
 /// Several screens may use the camera at once (setup assistant, debug
 /// screen on top): [start] and [stop] are counted, the camera closes when
 /// the last user stops.
@@ -81,12 +87,19 @@ class CameraSession extends Notifier<CameraSessionState> {
   VisionConfig _config = const VisionConfig();
   int _users = 0;
   int _generation = 0;
+  int? _frameWidth;
+  int? _frameHeight;
+  Completer<GrayFrame>? _capture;
+  Calibration? _calibration;
+  bool _exposureLocked = false;
 
   CameraService get _service => ref.read(cameraServiceProvider);
 
   @override
   CameraSessionState build() {
     final lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
+    _calibration = ref.read(calibrationProvider);
+    ref.listen(calibrationProvider, (_, next) => _applyCalibration(next));
     ref.onDispose(() {
       lifecycle.dispose();
       unawaited(_release());
@@ -96,6 +109,39 @@ class CameraSession extends Notifier<CameraSessionState> {
 
   /// Current vision thresholds.
   VisionConfig get config => _config;
+
+  /// Size of the latest camera frame (sensor orientation), `null` before
+  /// the first frame.
+  (int, int)? get frameSize {
+    final w = _frameWidth;
+    final h = _frameHeight;
+    return w == null || h == null ? null : (w, h);
+  }
+
+  /// How camera frames are turned for the screen (held in portrait), `null`
+  /// before the first frame.
+  DisplayRotation? get displayRotation {
+    final handle = _handle;
+    final size = frameSize;
+    if (handle == null || size == null) return null;
+    return DisplayRotation.portrait(
+      frameWidth: size.$1,
+      frameHeight: size.$2,
+      sensorOrientation: handle.info.sensorOrientation,
+    );
+  }
+
+  /// Whether exposure and focus are locked right now.
+  bool get exposureLocked => _exposureLocked;
+
+  /// A copy of the next camera frame in full resolution, e.g. to calibrate
+  /// on a frozen picture. Fails if the camera stops first.
+  Future<GrayFrame> captureFrame() {
+    if (state.status != CameraStatus.running) {
+      return Future.error(StateError('Kamera läuft nicht'));
+    }
+    return (_capture ??= Completer<GrayFrame>()).future;
+  }
 
   /// Changes the vision thresholds (debug screen).
   void updateConfig(VisionConfig config) {
@@ -173,7 +219,9 @@ class CameraSession extends Notifier<CameraSessionState> {
       _processor = processor;
       stats.reset();
       _results = processor.results.listen(stats.addResult);
+      processor.updateRegion(_regionOf(_calibration));
       handle.startFrames(_onFrame);
+      if (_calibration != null) unawaited(_setLocked(handle, true));
       final i = handle.info;
       appLog.info(
         'camera',
@@ -199,9 +247,55 @@ class CameraSession extends Notifier<CameraSessionState> {
   }
 
   void _onFrame(CameraFrame frame) {
+    _frameWidth = frame.width;
+    _frameHeight = frame.height;
+    final capture = _capture;
+    if (capture != null) {
+      _capture = null;
+      capture.complete(_copyOf(frame));
+    }
     stats.addCameraFrame(frame.timestampMicros);
     final processor = _processor;
     if (processor == null || !processor.trySubmit(frame)) stats.addDropped();
+  }
+
+  /// A packed copy: the camera reuses the frame's buffer afterwards.
+  static GrayFrame _copyOf(CameraFrame frame) {
+    final gray = grayFromCameraFrame(frame);
+    final packed = gray.packed();
+    if (!identical(packed, gray)) return packed;
+    return GrayFrame(
+      width: gray.width,
+      height: gray.height,
+      bytes: Uint8List.fromList(gray.bytes),
+      timestampMicros: gray.timestampMicros,
+    );
+  }
+
+  /// The board outline (number ring included) in frame pixels.
+  static List<ImagePoint>? _regionOf(Calibration? c) =>
+      c?.outline(Calibration.motionRegionRadiusMm);
+
+  void _applyCalibration(Calibration? c) {
+    _calibration = c;
+    _processor?.updateRegion(_regionOf(c));
+    final handle = _handle;
+    if (handle != null) unawaited(_setLocked(handle, c != null));
+  }
+
+  Future<void> _setLocked(CameraHandle handle, bool locked) async {
+    final ok = await handle.setExposureAndFocusLocked(locked);
+    if (!ref.mounted || !identical(handle, _handle)) return;
+    _exposureLocked = locked && ok;
+    if (locked && !ok) {
+      // The motion measurement removes global brightness changes anyway
+      // (median shift), so this only costs some robustness.
+      appLog.warning(
+        'camera',
+        'Belichtung oder Fokus nicht gesperrt; Helligkeitsänderungen werden '
+            'bei der Bewegungsmessung ausgeglichen',
+      );
+    }
   }
 
   Future<void> _release() async {
@@ -210,6 +304,12 @@ class CameraSession extends Notifier<CameraSessionState> {
     final processor = _processor;
     _handle = null;
     _processor = null;
+    _frameWidth = null;
+    _frameHeight = null;
+    _exposureLocked = false;
+    final capture = _capture;
+    _capture = null;
+    capture?.completeError(StateError('Kamera wurde geschlossen'));
     // Not awaited: cancelling may complete late and must not delay the
     // release of the camera.
     unawaited(_results?.cancel());

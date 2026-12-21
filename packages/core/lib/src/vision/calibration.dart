@@ -88,6 +88,10 @@ class Calibration {
   /// Error from which the bull check is shown as a warning.
   static const warnBullErrorMm = 3.0;
 
+  /// Radius of the area in which motion counts: the whole board including
+  /// the number ring (Ø 451 mm), so a dart is seen as it arrives.
+  static const motionRegionRadiusMm = 225.0;
+
   /// H: image pixel → board millimetres.
   final Homography imageToBoard;
 

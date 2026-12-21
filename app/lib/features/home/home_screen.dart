@@ -14,7 +14,7 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   /// App version shown in the footer; kept in sync with pubspec.yaml.
-  static const appVersion = '0.3.0';
+  static const appVersion = '0.4.0';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -1,7 +1,7 @@
 name: dartvision_app
 description: "DartVision: erkennt Dartwürfe mit der Handykamera und zählt die Punkte."
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.14.3

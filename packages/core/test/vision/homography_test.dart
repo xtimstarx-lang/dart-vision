@@ -139,6 +139,20 @@ void main() {
     expect(x[2], closeTo(3, 1e-12));
   });
 
+  test('display rotation for a portrait screen', () {
+    DisplayRotation r(int w, int h, int sensor) => DisplayRotation.portrait(
+      frameWidth: w,
+      frameHeight: h,
+      sensorOrientation: sensor,
+    );
+    expect(r(1280, 720, 90).quarterTurns, 1);
+    expect(r(1280, 720, 270).quarterTurns, 3);
+    expect(r(1280, 720, 0).quarterTurns, 1);
+    expect(r(720, 1280, 90).quarterTurns, 0);
+    expect(r(1280, 720, 90).displayWidth, 720);
+    expect(r(1280, 720, 90).displayHeight, 1280);
+  });
+
   test('display rotation round trip', () {
     for (var q = 0; q < 4; q++) {
       final rot = DisplayRotation(q, 1280, 720);

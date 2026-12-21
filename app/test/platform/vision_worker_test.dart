@@ -39,15 +39,36 @@ void main() {
       await worker.results.first;
       await Future<void>.delayed(Duration.zero);
 
-      expect(results.map((r) => r.timestampMicros), [0, 33333]);
+      expect(results.map((r) => r.timestampMicros).take(2), [0, 33333]);
       expect(results.first.width, 640);
       expect(results.last.motion.isMoving, isFalse); // global change only
       expect(results.last.motion.shift, greaterThan(100));
 
+      // With a region, a change outside it is not motion.
+      worker.updateRegion(const [
+        ImagePoint(0, 0),
+        ImagePoint(320, 0),
+        ImagePoint(320, 360),
+        ImagePoint(0, 360),
+      ]);
+      final block = frame(66666, value: 200);
+      for (var y = 100; y < 200; y++) {
+        block.bytes.fillRange(y * 640 + 400, y * 640 + 560, 20);
+      }
+      expect(worker.trySubmit(block), isTrue);
+      await worker.results.first;
+      await Future<void>.delayed(Duration.zero);
+      expect(results.last.motion.isMoving, isFalse);
+      worker.updateRegion(null);
+      expect(worker.trySubmit(frame(99999, value: 200)), isTrue);
+      await worker.results.first;
+      await Future<void>.delayed(Duration.zero);
+      expect(results.last.motion.isMoving, isTrue); // the block went away
+
       worker.updateConfig(const VisionConfig(minDiffThreshold: 30));
       await sub.cancel();
       await worker.dispose();
-      expect(worker.trySubmit(frame(66666)), isFalse);
+      expect(worker.trySubmit(frame(133332)), isFalse);
       await worker.dispose(); // twice is fine
     },
   );

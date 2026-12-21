@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../platform/orientation_lock.dart';
 import 'camera_session.dart';
 
 /// Shows the live preview while the camera runs, otherwise the matching
@@ -98,7 +99,8 @@ class CameraView extends ConsumerWidget {
 }
 
 /// Starts the camera session while this widget is shown and stops it
-/// afterwards. Screens that need the camera wrap their content in it.
+/// afterwards, and holds the screen in portrait meanwhile. Screens that need
+/// the camera wrap their content in it.
 class UsesCamera extends ConsumerStatefulWidget {
   /// Wraps [child].
   const UsesCamera({super.key, required this.child});
@@ -112,10 +114,12 @@ class UsesCamera extends ConsumerStatefulWidget {
 
 class _UsesCameraState extends ConsumerState<UsesCamera> {
   late final CameraSession _session = ref.read(cameraSessionProvider.notifier);
+  late final OrientationLock _orientation = ref.read(orientationLockProvider);
 
   @override
   void initState() {
     super.initState();
+    _orientation.acquire();
     // After the first frame, so the session can update its state safely.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _session.start();
@@ -125,6 +129,7 @@ class _UsesCameraState extends ConsumerState<UsesCamera> {
   @override
   void dispose() {
     _session.stop();
+    _orientation.release();
     super.dispose();
   }
 

@@ -64,6 +64,8 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
     final config = session.config;
     final last = stats.last;
     final info = state.handle?.info;
+    final frame = session.frameSize;
+    final rotation = session.displayRotation;
     final (rss, maxRss) = stats.memory;
 
     Widget row(String label, String value, {Key? key}) => Padding(
@@ -80,11 +82,20 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
       if (info != null) ...[
         row(
           l10n.debugResolution,
-          last == null
-              ? '${info.previewWidth} × ${info.previewHeight}'
-              : '${last.width} × ${last.height}',
+          '${info.previewWidth} × ${info.previewHeight}',
         ),
+        if (frame != null && rotation != null)
+          row(
+            l10n.debugFrame,
+            '${frame.$1} × ${frame.$2} / ${rotation.quarterTurns * 90}°',
+            key: const Key('debugFrame'),
+          ),
         row(l10n.debugSensor, '${info.sensorOrientation}°'),
+        row(
+          l10n.debugExposure,
+          session.exposureLocked ? l10n.debugLocked : l10n.debugAuto,
+          key: const Key('debugExposure'),
+        ),
       ],
       row(
         l10n.debugCameraFps,

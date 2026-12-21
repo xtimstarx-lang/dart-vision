@@ -36,6 +36,10 @@ abstract class FrameProcessor {
   /// Applies new thresholds.
   void updateConfig(VisionConfig config);
 
+  /// Restricts the motion measurement to [region] (frame pixels, e.g. the
+  /// board outline from the calibration); `null` measures the whole frame.
+  void updateRegion(List<ImagePoint>? region);
+
   /// Stops processing and frees resources.
   Future<void> dispose();
 }
@@ -68,6 +72,12 @@ class InlineFrameProcessor implements FrameProcessor {
 
   @override
   void updateConfig(VisionConfig config) => _pipeline.config = config;
+
+  @override
+  void updateRegion(List<ImagePoint>? region) => _pipeline.region = region;
+
+  /// The motion area currently in use (for tests).
+  List<ImagePoint>? get region => _pipeline.region;
 
   @override
   Future<void> dispose() => _results.close();

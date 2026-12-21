@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'features/board_test/board_test_screen.dart';
+import 'features/calibration/calibration_screen.dart';
 import 'features/camera/camera_setup_screen.dart';
 import 'features/camera/setup_guide_screen.dart';
 import 'features/debug/vision_debug_screen.dart';
@@ -33,6 +34,9 @@ abstract final class Routes {
   /// Camera setup assistant.
   static const cameraSetup = '/camera-setup';
 
+  /// Calibration on a frozen picture.
+  static const calibration = '/calibration';
+
   /// Setup guide text.
   static const setupGuide = '/setup-guide';
 
@@ -64,6 +68,10 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: Routes.cameraSetup,
       builder: (context, state) => const CameraSetupScreen(),
+    ),
+    GoRoute(
+      path: Routes.calibration,
+      builder: (context, state) => const CalibrationScreen(),
     ),
     GoRoute(
       path: Routes.setupGuide,

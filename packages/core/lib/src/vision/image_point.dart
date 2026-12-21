@@ -49,6 +49,26 @@ class DisplayRotation {
   /// [sensorHeight] pixels.
   const DisplayRotation(this.quarterTurns, this.sensorWidth, this.sensorHeight);
 
+  /// The turn that shows a camera frame upright on a screen held in
+  /// portrait.
+  ///
+  /// A landscape frame (Android delivers frames in sensor orientation) is
+  /// turned by [sensorOrientation]; a frame that is already portrait (iOS
+  /// turns the stream to the device orientation) is shown as it is. A
+  /// landscape frame with a sensor orientation of 0° or 180° cannot be
+  /// shown upright without a quarter turn; it gets one clockwise turn.
+  factory DisplayRotation.portrait({
+    required int frameWidth,
+    required int frameHeight,
+    required int sensorOrientation,
+  }) {
+    if (frameWidth <= frameHeight) {
+      return DisplayRotation(0, frameWidth, frameHeight);
+    }
+    final q = (sensorOrientation ~/ 90) % 4;
+    return DisplayRotation(q.isOdd ? q : 1, frameWidth, frameHeight);
+  }
+
   /// Clockwise quarter turns (0–3).
   final int quarterTurns;
 

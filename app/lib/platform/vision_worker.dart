@@ -91,6 +91,10 @@ class VisionWorker implements FrameProcessor {
   void updateConfig(VisionConfig config) => _port?.send(config);
 
   @override
+  void updateRegion(List<ImagePoint>? region) =>
+      _port?.send(_RegionMessage(region));
+
+  @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
@@ -127,6 +131,8 @@ class VisionWorker implements FrameProcessor {
           }
         case final VisionConfig c:
           pipeline.config = c;
+        case final _RegionMessage r:
+          pipeline.region = r.region;
         case null:
           commands.close();
       }
@@ -155,4 +161,11 @@ class _FrameMessage {
 class _WorkerError {
   const _WorkerError(this.text);
   final String text;
+}
+
+/// New motion area for the isolate (a class, because `null` means stop).
+class _RegionMessage {
+  const _RegionMessage(this.region);
+
+  final List<ImagePoint>? region;
 }
