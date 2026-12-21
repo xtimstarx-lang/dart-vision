@@ -1,4 +1,7 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
+
+import 'image_point.dart';
 
 /// 3×3 box blur: every output pixel is the rounded mean of its 3×3
 /// neighbourhood. At the border the image is extended by repeating the
@@ -67,6 +70,33 @@ Uint8List ellipseMask(
     for (var x = 0; x < width; x++) {
       final dx = (x + 0.5 - cx) / rx;
       if (dx * dx + dy2 <= 1) mask[y * width + x] = 1;
+    }
+  }
+  return mask;
+}
+
+/// A mask (1 = inside, 0 = outside) of the polygon [points] in a packed
+/// `width × height` buffer (even-odd rule, pixel centres). Used for the
+/// board area seen in perspective.
+Uint8List polygonMask(int width, int height, List<ImagePoint> points) {
+  final mask = Uint8List(width * height);
+  if (points.length < 3) return mask;
+  final crossings = <double>[];
+  for (var y = 0; y < height; y++) {
+    final cy = y + 0.5;
+    crossings.clear();
+    for (var i = 0; i < points.length; i++) {
+      final a = points[i];
+      final b = points[(i + 1) % points.length];
+      if ((a.y <= cy && b.y > cy) || (b.y <= cy && a.y > cy)) {
+        crossings.add(a.x + (cy - a.y) / (b.y - a.y) * (b.x - a.x));
+      }
+    }
+    crossings.sort();
+    for (var k = 0; k + 1 < crossings.length; k += 2) {
+      final x0 = math.max(0, (crossings[k] - 0.5).ceil());
+      final x1 = math.min(width - 1, (crossings[k + 1] - 0.5).floor());
+      if (x1 >= x0) mask.fillRange(y * width + x0, y * width + x1 + 1, 1);
     }
   }
   return mask;
