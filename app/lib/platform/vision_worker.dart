@@ -40,6 +40,8 @@ class VisionWorker implements FrameProcessor {
         case final PipelineResult result:
           worker._busy = false;
           worker._results.add(result);
+        case final _SequenceReply r:
+          worker._pending.remove(r.id)?.complete(r.frames);
         case final _WorkerError e:
           worker._busy = false;
           appLog.error(
@@ -60,6 +62,8 @@ class VisionWorker implements FrameProcessor {
   SendPort? _port;
   bool _busy = false;
   bool _disposed = false;
+  int _nextRequest = 0;
+  final Map<int, Completer<List<GrayFrame>>> _pending = {};
   final StreamController<PipelineResult> _results =
       StreamController.broadcast();
 
@@ -95,9 +99,27 @@ class VisionWorker implements FrameProcessor {
       _port?.send(_RegionMessage(region));
 
   @override
+  void setKeepSequence(bool keep) => _port?.send(_KeepSequence(keep));
+
+  @override
+  Future<List<GrayFrame>> takeSequence() {
+    final port = _port;
+    if (port == null || _disposed) return Future.value(const []);
+    final id = _nextRequest++;
+    final completer = Completer<List<GrayFrame>>();
+    _pending[id] = completer;
+    port.send(_SequenceRequest(id));
+    return completer.future;
+  }
+
+  @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    for (final c in _pending.values) {
+      c.complete(const []);
+    }
+    _pending.clear();
     (await _commands).send(null);
     _replies.close();
     _errors.close();
@@ -133,6 +155,10 @@ class VisionWorker implements FrameProcessor {
           pipeline.config = c;
         case final _RegionMessage r:
           pipeline.region = r.region;
+        case final _KeepSequence k:
+          pipeline.keepSequence = k.keep;
+        case final _SequenceRequest r:
+          replies.send(_SequenceReply(r.id, pipeline.takeSequence()));
         case null:
           commands.close();
       }
@@ -168,4 +194,23 @@ class _RegionMessage {
   const _RegionMessage(this.region);
 
   final List<ImagePoint>? region;
+}
+
+class _KeepSequence {
+  const _KeepSequence(this.keep);
+
+  final bool keep;
+}
+
+class _SequenceRequest {
+  const _SequenceRequest(this.id);
+
+  final int id;
+}
+
+class _SequenceReply {
+  const _SequenceReply(this.id, this.frames);
+
+  final int id;
+  final List<GrayFrame> frames;
 }

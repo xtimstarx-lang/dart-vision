@@ -52,6 +52,9 @@ class FakeCameraHandle implements CameraHandle {
   /// Whether locking works on this "camera".
   bool canLock = true;
 
+  /// Whether frames carry colour planes (constant, a light blue tint).
+  bool chroma = false;
+
   @override
   CameraInfo get info => const CameraInfo(
     name: 'fake',
@@ -82,17 +85,28 @@ class FakeCameraHandle implements CameraHandle {
   @override
   Future<void> close() async => closed = true;
 
-  /// Delivers [frame] like the camera would.
-  void emit(GrayFrame frame) => _onFrame?.call(
-    CameraFrame(
-      width: frame.width,
-      height: frame.height,
-      bytesPerRow: frame.stride,
-      bytes: frame.bytes,
-      format: FramePixelFormat.luminance,
-      timestampMicros: frame.timestampMicros,
-    ),
-  );
+  /// Delivers [frame] like the camera would (with colour planes in the
+  /// Android layout if [chroma] is set).
+  void emit(GrayFrame frame) {
+    final cw = (frame.width + 1) ~/ 2;
+    final ch = (frame.height + 1) ~/ 2;
+    ChromaPlane plane(int value) => ChromaPlane(
+      bytes: Uint8List(cw * ch)..fillRange(0, cw * ch, value),
+      bytesPerRow: cw,
+    );
+    _onFrame?.call(
+      CameraFrame(
+        width: frame.width,
+        height: frame.height,
+        bytesPerRow: frame.stride,
+        bytes: frame.bytes,
+        format: FramePixelFormat.luminance,
+        timestampMicros: frame.timestampMicros,
+        u: chroma ? plane(150) : null,
+        v: chroma ? plane(110) : null,
+      ),
+    );
+  }
 
   /// Delivers [count] frames at 30 fps starting at [startMicros]: a uniform
   /// gray picture (SYNTHETIC), optionally with a bright block that moves

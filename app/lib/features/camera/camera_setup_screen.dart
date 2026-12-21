@@ -216,6 +216,20 @@ class _CameraSetupBodyState extends ConsumerState<_CameraSetupBody> {
                   ? () => context.push(Routes.calibration)
                   : null,
             ),
+            if (active != null) ...[
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                key: const Key('toRecording'),
+                icon: const Icon(Icons.fiber_manual_record),
+                label: Text(l10n.setupRecord),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: running
+                    ? () => context.push(Routes.recording)
+                    : null,
+              ),
+            ],
           ],
         ),
       ),

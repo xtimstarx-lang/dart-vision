@@ -109,3 +109,37 @@ Mit fünf Punkten würde eine Ausgleichsrechnung den Fehler auf alle Punkte vert
 ## 2026-12-21 · Was nach der Kalibrierung gilt (M4)
 
 Bewegung zählt nur noch im Bereich der ganzen Scheibe mit Zahlenring (r = 225 mm), damit ein ankommender Pfeil schon vor dem Einschlag gesehen wird. Belichtung und Fokus werden gesperrt; wo das Handy das nicht kann, steht das im Setup-Assistenten, und die Bewegungsmessung gleicht Helligkeitsänderungen über den Median der Differenzen aus. Wer neu kalibriert, verlässt zuerst die alte Kalibrierung (Sperre aufgehoben), damit sich die Kamera auf das aktuelle Licht einstellt. Wird die neue nicht bestätigt, bietet der Assistent die gespeicherte wieder an.
+
+## 2026-12-21 · Pakete für Aufnahme und Export (M5)
+
+- `archive` 4.7.1 (Core): ZIP-Export und das Lesen von Exporten in `bin/eval_sequences.dart`. Reines Dart, pub.dev 150/160.
+- `image` 4.13.1 (Core): JPEG-Kodierung der Vorher/Nachher-Bilder, reines Dart, 160/160. In der App nur als Test-Abhängigkeit, um die erzeugten JPEGs zu prüfen (ist ohnehin schon über das Core-Paket dabei).
+- `share_plus` 13.3.1 (App): der Teilen-Dialog des Systems für ZIP und CSV, Flutter Favorite, 140/160.
+- `device_info_plus` 13.3.0 (App): Gerätemodell für `meta.json`, 150/160.
+
+Alle vier stehen so in der Paket-Tabelle der Spezifikation. Keines meldet eine Android-Berechtigung an (Manifeste geprüft); die CI-Prüfung mit `aapt2` bleibt.
+
+## 2026-12-21 · Aufnahmeformat (M5)
+
+- Bilder: der Ausschnitt um die ganze Scheibe mit Zahlenring (r = 225 mm, umschließendes Rechteck plus 5 % Rand) in der vollen Auflösung des Bildstroms (720p), JPEG Qualität 90. Fotos über `takePicture` hätten eine andere Auflösung und einen anderen Ausschnitt als die Kalibrierung.
+- Alle Pixelkoordinaten (Spitzen, Kalibrierung) beziehen sich auf das ganze Kamerabild in Sensor-Ausrichtung; der Ausschnitt steht als `crop` [x, y, Breite, Höhe] in `session.json` und `throws.jsonl`. So bleibt die Kalibrierung ohne Umrechnung gültig.
+- Neben den Dateien aus der Spezifikation enthält der Export `session.json` mit allen Aufnahmen und Labels (auch „Pfeile gezogen“ und „Nichts Neues“). `throws.jsonl` hat eine Zeile pro gelabeltem Dart, zusätzlich `tipMm` (Spitze auf der Scheibe), `fieldCorrected` und `dartIndexInTurn` (beginnt nach „Pfeile gezogen“ neu); ungelabelte Aufnahmen stehen mit `groundTruth: null` darin.
+- Farbe: aus den YUV-Ebenen nach BT.601 (volle Bandbreite, wie JPEG) in Festkomma. Liefert die Kamera BGRA (iOS), sind die Bilder vorerst grau; das reicht zum Labeln. Das JPEG-Modul von `image` liest auch bei einkanaligen Bildern R, G und B und färbt Graubilder dadurch rot; Graubilder werden deshalb dreikanalig geschrieben (gefunden durch einen App-Test).
+- Bildfolgen optional (Schalter „Bildfolge mitspeichern“): die verkleinerten, ungeglätteten Graubilder der letzten 2 s als PGM, Format wie in M3.
+
+## 2026-12-21 · Wurf-Automat, Stufe 1 (M5)
+
+Der Automat kennt nur „Bewegung → wieder ruhig“: 400 ms ohne Bewegung beenden eine Bewegung, länger als 1,5 s heißt „lange Bewegung“ (Hand, Pfeile ziehen) und wird markiert, aber trotzdem aufgenommen. Das Vorher-Bild einer Aufnahme ist das Nachher-Bild der vorigen, so fehlt zwischen zwei Würfen nichts. Aufnahmen werden nacheinander gespeichert (Warteschlange), damit ein schneller zweiter Wurf nicht verloren geht. Der Knopf „Wurf jetzt aufnehmen“ nimmt ohne Bewegung auf. Wer den Bildschirm verlässt, beendet die Sitzung; Gespeichertes bleibt.
+
+## 2026-12-21 · Labeln (M5)
+
+Bis zu drei Pfeile pro Aufnahme; die Spitze wird auf dem Nachher-Bild angetippt (Lupe beim Verschieben), das Feld folgt aus der Kalibrierung der Sitzung und kann korrigiert werden (`fieldCorrected`). „Daneben“ ist ein Pfeil ohne Spitze im Bild. „Pfeile gezogen“ und „Nichts Neues“ speichern eine Aufnahme ohne neue Pfeile. Das schwache Drahtmodell über dem Bild hilft beim Prüfen. Für das KI-Training muss bekannt sein, welche Pfeile auf einem Bild stecken; das ergibt sich aus allen Labels seit dem letzten „Pfeile gezogen“. Deshalb jede Aufnahme labeln und das Ziehen mitaufnehmen (steht in EVALUATION.md).
+
+## 2026-12-21 · Export nur auf Klick (M5)
+
+Export erst nach einem Hinweis, dass die Bilder auch den Raum oder Personen zeigen können; die ZIP-Datei entsteht im temporären Ordner der App (vor jedem Export geleert) und geht an den Teilen-Dialog. Die App selbst lädt nichts hoch. Die Auswertung (Feld-, Segment- und Ringgenauigkeit, Verwechslungen, Fehler in mm, Latenz) rechnet über alle gelabelten Aufnahmen mit Vorhersage und alle erkannten Darts aus Spielen; vor M6 gibt es noch keine Vorhersagen, der Bildschirm sagt das.
+
+## 2026-12-21 · Umwandlung für das KI-Training (M5)
+
+`ml/scripts/convert_app_export.py` braucht nur die Python-Standardbibliothek. Klassen `cal1`–`cal4` (K1–K4 der Sitzung) und `tip`, Boxen mit fester Kantenlänge (2,5 % der längeren Bildseite), Aufteilung in train/val/test pro Sitzung (fest aus der Sitzungs-ID oder per `--split`). Ob K1–K4 zu den Kalibrierpunkten von DeepDarts passen, wird in M7 geprüft. Die Python-Tests lesen eine SYNTHETISCHE Export-Datei, die der Dart-Code schreibt (`packages/core/tool/make_export_fixture.dart`); die CI erzeugt sie bei jedem Lauf neu.
+

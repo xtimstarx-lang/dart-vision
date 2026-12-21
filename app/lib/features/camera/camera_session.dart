@@ -90,8 +90,12 @@ class CameraSession extends Notifier<CameraSessionState> {
   int? _frameWidth;
   int? _frameHeight;
   Completer<GrayFrame>? _capture;
+  Completer<YuvFrame>? _colorCapture;
   Calibration? _calibration;
   bool _exposureLocked = false;
+  bool _keepSequence = false;
+  final StreamController<PipelineResult> _resultsOut =
+      StreamController.broadcast(sync: true);
 
   CameraService get _service => ref.read(cameraServiceProvider);
 
@@ -102,6 +106,7 @@ class CameraSession extends Notifier<CameraSessionState> {
     ref.listen(calibrationProvider, (_, next) => _applyCalibration(next));
     ref.onDispose(() {
       lifecycle.dispose();
+      unawaited(_resultsOut.close());
       unawaited(_release());
     });
     return const CameraSessionState(CameraStatus.idle);
@@ -142,6 +147,28 @@ class CameraSession extends Notifier<CameraSessionState> {
     }
     return (_capture ??= Completer<GrayFrame>()).future;
   }
+
+  /// Like [captureFrame], with the colour planes if the camera delivers
+  /// them (for the pictures of the recording mode).
+  Future<YuvFrame> captureColorFrame() {
+    if (state.status != CameraStatus.running) {
+      return Future.error(StateError('Kamera läuft nicht'));
+    }
+    return (_colorCapture ??= Completer<YuvFrame>()).future;
+  }
+
+  /// The pipeline result of every processed frame, across camera restarts.
+  Stream<PipelineResult> get results => _resultsOut.stream;
+
+  /// Keeps the shrunk frames of the last seconds for recordings.
+  void setKeepSequence(bool keep) {
+    _keepSequence = keep;
+    _processor?.setKeepSequence(keep);
+  }
+
+  /// The kept frames (see [setKeepSequence]).
+  Future<List<GrayFrame>> takeSequence() async =>
+      await _processor?.takeSequence() ?? const [];
 
   /// Changes the vision thresholds (debug screen).
   void updateConfig(VisionConfig config) {
@@ -218,8 +245,13 @@ class CameraSession extends Notifier<CameraSessionState> {
       _handle = handle;
       _processor = processor;
       stats.reset();
-      _results = processor.results.listen(stats.addResult);
-      processor.updateRegion(_regionOf(_calibration));
+      _results = processor.results.listen((r) {
+        stats.addResult(r);
+        _resultsOut.add(r);
+      });
+      processor
+        ..updateRegion(_regionOf(_calibration))
+        ..setKeepSequence(_keepSequence);
       handle.startFrames(_onFrame);
       if (_calibration != null) unawaited(_setLocked(handle, true));
       final i = handle.info;
@@ -254,6 +286,11 @@ class CameraSession extends Notifier<CameraSessionState> {
       _capture = null;
       capture.complete(_copyOf(frame));
     }
+    final colorCapture = _colorCapture;
+    if (colorCapture != null) {
+      _colorCapture = null;
+      colorCapture.complete(_colorCopyOf(frame));
+    }
     stats.addCameraFrame(frame.timestampMicros);
     final processor = _processor;
     if (processor == null || !processor.trySubmit(frame)) stats.addDropped();
@@ -270,6 +307,27 @@ class CameraSession extends Notifier<CameraSessionState> {
       bytes: Uint8List.fromList(gray.bytes),
       timestampMicros: gray.timestampMicros,
     );
+  }
+
+  /// A packed copy with colour planes (gray for BGRA frames).
+  static YuvFrame _colorCopyOf(CameraFrame frame) {
+    final y = _copyOf(frame);
+    final u = frame.u;
+    final v = frame.v;
+    if (u == null || v == null || frame.format != FramePixelFormat.luminance) {
+      return YuvFrame(y: y);
+    }
+    final w = (frame.width + 1) ~/ 2;
+    final h = (frame.height + 1) ~/ 2;
+    Uint8List pack(ChromaPlane p) => packChromaPlane(
+      p.bytes,
+      width: w,
+      height: h,
+      rowStride: p.bytesPerRow,
+      pixelStride: p.bytesPerPixel,
+      offset: p.offset,
+    );
+    return YuvFrame(y: y, u: pack(u), v: pack(v));
   }
 
   /// The board outline (number ring included) in frame pixels.
@@ -310,6 +368,9 @@ class CameraSession extends Notifier<CameraSessionState> {
     final capture = _capture;
     _capture = null;
     capture?.completeError(StateError('Kamera wurde geschlossen'));
+    final colorCapture = _colorCapture;
+    _colorCapture = null;
+    colorCapture?.completeError(StateError('Kamera wurde geschlossen'));
     // Not awaited: cancelling may complete late and must not delay the
     // release of the camera.
     unawaited(_results?.cancel());

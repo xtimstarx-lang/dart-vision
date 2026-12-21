@@ -87,22 +87,47 @@ class _PluginCameraHandle implements CameraHandle {
   void startFrames(void Function(CameraFrame frame) onFrame) {
     unawaited(
       _controller.startImageStream((image) {
-        final plane = image.planes.first;
+        final planes = image.planes;
+        final plane = planes.first;
+        final bgra = image.format.group == ImageFormatGroup.bgra8888;
+        ChromaPlane? u;
+        ChromaPlane? v;
+        if (!bgra && planes.length >= 3) {
+          // Android YUV_420_888: separate U and V planes (pixel stride 1 or
+          // 2).
+          u = _chroma(planes[1]);
+          v = _chroma(planes[2]);
+        } else if (!bgra && planes.length == 2) {
+          // iOS NV12: one plane with U and V interleaved.
+          u = _chroma(planes[1], interleaved: true);
+          v = _chroma(planes[1], interleaved: true, offset: 1);
+        }
         onFrame(
           CameraFrame(
             width: image.width,
             height: image.height,
             bytesPerRow: plane.bytesPerRow,
             bytes: plane.bytes,
-            format: image.format.group == ImageFormatGroup.bgra8888
-                ? FramePixelFormat.bgra
-                : FramePixelFormat.luminance,
+            format: bgra ? FramePixelFormat.bgra : FramePixelFormat.luminance,
             timestampMicros: _clock.elapsedMicroseconds,
+            u: u,
+            v: v,
           ),
         );
       }),
     );
   }
+
+  static ChromaPlane _chroma(
+    Plane p, {
+    bool interleaved = false,
+    int offset = 0,
+  }) => ChromaPlane(
+    bytes: p.bytes,
+    bytesPerRow: p.bytesPerRow,
+    bytesPerPixel: interleaved ? 2 : (p.bytesPerPixel ?? 1),
+    offset: offset,
+  );
 
   @override
   Future<bool> setExposureAndFocusLocked(bool locked) async {

@@ -5,10 +5,14 @@ import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:dartvision_app/app.dart';
 import 'package:dartvision_app/data/calibration_store.dart';
 import 'package:dartvision_app/data/match_repository.dart';
+import 'package:dartvision_app/data/recording_store.dart';
 import 'package:dartvision_app/features/camera/camera_session.dart';
+import 'package:dartvision_app/platform/background.dart';
+import 'package:dartvision_app/platform/device_model.dart';
 import 'package:dartvision_app/platform/frame_processor.dart';
 import 'package:dartvision_app/platform/orientation_lock.dart';
 import 'package:dartvision_app/platform/screen_wake.dart';
+import 'package:dartvision_app/platform/share_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +62,76 @@ class MemoryCalibrationStore extends CalibrationStore {
   }
 }
 
+/// Keeps recording sessions and their files in memory; sessions go through
+/// JSON like on the phone. Exports are only recorded (the real ZIP is
+/// covered by the unit tests of [FileRecordingStore]).
+class MemoryRecordingStore implements RecordingStore {
+  final Map<String, Map<String, Object?>> sessions = {};
+  final Map<String, Map<String, Uint8List>> files = {};
+  final List<(String, String)> exports = [];
+  final Map<String, Uint8List> shared = {};
+
+  @override
+  Future<List<RecordingSession>> list() async =>
+      [for (final id in sessions.keys) (await load(id))!]
+        ..sort((a, b) => b.meta.createdAt.compareTo(a.meta.createdAt));
+
+  @override
+  Future<RecordingSession?> load(String id) async {
+    final json = sessions[id];
+    return json == null ? null : RecordingSession.fromJson(json);
+  }
+
+  @override
+  Future<void> save(RecordingSession session) async {
+    sessions[session.meta.sessionId] =
+        jsonDecode(jsonEncode(session.toJson())) as Map<String, Object?>;
+  }
+
+  @override
+  Future<void> writeFile(String sessionId, String path, Uint8List bytes) async {
+    (files[sessionId] ??= {})[path] = bytes;
+  }
+
+  @override
+  Future<Uint8List?> readFile(String sessionId, String path) async =>
+      files[sessionId]?[path];
+
+  @override
+  Future<void> deleteFiles(String sessionId, List<String> paths) async {
+    files[sessionId]?.removeWhere(
+      (k, _) => paths.any((p) => k == p || k.startsWith('$p/')),
+    );
+  }
+
+  @override
+  Future<void> delete(String sessionId) async {
+    sessions.remove(sessionId);
+    files.remove(sessionId);
+  }
+
+  @override
+  Future<String> exportZip(RecordingSession session, String fileName) async {
+    exports.add((session.meta.sessionId, fileName));
+    return '/share/$fileName';
+  }
+
+  @override
+  Future<String> writeShareFile(String fileName, Uint8List bytes) async {
+    shared[fileName] = bytes;
+    return '/share/$fileName';
+  }
+}
+
+/// Records what the app hands to the share dialog.
+class FakeShareService implements ShareService {
+  final List<(List<String>, String?)> calls = [];
+
+  @override
+  Future<void> shareFiles(List<String> paths, {String? subject}) async =>
+      calls.add((paths, subject));
+}
+
 /// Records the orientations the app asks for.
 class RecordingOrientation {
   final List<List<DeviceOrientation>> calls = [];
@@ -65,12 +139,15 @@ class RecordingOrientation {
 }
 
 /// The app wired to [repo] and, optionally, a fake [camera], a calibration
-/// store and an orientation recorder. Frames are processed synchronously
-/// and the screen wake lock does nothing.
+/// store, a recording store, a share recorder and an orientation recorder.
+/// Frames are processed synchronously, background work runs inline, the
+/// phone model is "Testgerät" and the screen wake lock does nothing.
 Widget testApp(
   MatchRepository repo, {
   FakeCameraService? camera,
   CalibrationStore? calibrations,
+  RecordingStore? recordings,
+  ShareService? share,
   RecordingOrientation? orientation,
   List<InlineFrameProcessor>? processors,
 }) => ProviderScope(
@@ -79,6 +156,12 @@ Widget testApp(
     calibrationStoreProvider.overrideWithValue(
       calibrations ?? MemoryCalibrationStore(),
     ),
+    recordingStoreProvider.overrideWithValue(
+      recordings ?? MemoryRecordingStore(),
+    ),
+    shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+    deviceModelProvider.overrideWithValue(() async => 'Testgerät'),
+    backgroundProvider.overrideWithValue(<R>(job) async => job()),
     cameraServiceProvider.overrideWithValue(camera ?? FakeCameraService()),
     frameProcessorFactoryProvider.overrideWithValue((config) async {
       final p = InlineFrameProcessor(config);

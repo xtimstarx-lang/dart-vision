@@ -26,6 +26,29 @@ enum FramePixelFormat {
   bgra,
 }
 
+/// A colour plane (U or V) of a YUV 4:2:0 camera frame, at half resolution.
+class ChromaPlane {
+  /// Creates a plane.
+  const ChromaPlane({
+    required this.bytes,
+    required this.bytesPerRow,
+    this.bytesPerPixel = 1,
+    this.offset = 0,
+  });
+
+  /// Pixel data (may be shared with the other colour plane).
+  final Uint8List bytes;
+
+  /// Bytes per row including padding.
+  final int bytesPerRow;
+
+  /// 1 for planar layouts, 2 when U and V are interleaved.
+  final int bytesPerPixel;
+
+  /// Index of the first sample in [bytes].
+  final int offset;
+}
+
 /// One frame straight from the camera.
 ///
 /// [bytes] belongs to the camera and is only valid during the frame
@@ -39,6 +62,8 @@ class CameraFrame {
     required this.bytes,
     required this.format,
     required this.timestampMicros,
+    this.u,
+    this.v,
   });
 
   /// Width in pixels (sensor orientation).
@@ -58,6 +83,12 @@ class CameraFrame {
 
   /// Arrival time in microseconds since the camera was opened.
   final int timestampMicros;
+
+  /// Blue difference plane of a YUV frame, if the camera delivered it.
+  final ChromaPlane? u;
+
+  /// Red difference plane of a YUV frame, if the camera delivered it.
+  final ChromaPlane? v;
 }
 
 /// Facts about the opened camera, shown in the debug screen.

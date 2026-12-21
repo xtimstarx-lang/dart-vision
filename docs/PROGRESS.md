@@ -72,7 +72,21 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ App: 42 Tests grün (kompletter Kalibrierablauf, falsche Reihenfolge, Verschieben mit Lupe, Pfeiltasten, gespeicherte Kalibrierung, Hintergrund)
 - ⬜ Am Handy prüfen (Tim): eingefrorenes Bild steht genauso wie die Vorschau; Drahtmodell liegt auf den Drähten (Screenshot für die Arbeit); Bull-Abweichung unter 3 mm; nach dem Bestätigen zeigt der Messwerte-Bildschirm „gesperrt“
 - ⬜ Querformat für die Kamerabildschirme (siehe DECISIONS.md)
-## M5 Aufnahme, Labeln, Auswertung ⬜
+## M5 Aufnahme, Labeln, Auswertung 🟡
+
+- ✅ Core: Wurf-Automat Stufe 1 (Bewegung → 400 ms ruhig → aufnehmen, „lange Bewegung“ ab 1,5 s)
+- ✅ Core: Aufnahmeformat (Sitzung, Aufnahmen, Labels), Ausschnitt um die Scheibe, YUV → RGB nach BT.601, JPEG, Bildfolgen der letzten 2 s
+- ✅ Core: Export-ZIP wie in der Spezifikation (`meta.json`, `throws.jsonl`, Bilder, Bildfolgen) plus `session.json`; Lesen des Exports; `bin/eval_sequences.dart` verarbeitet Ordner und Export-ZIPs
+- ✅ Core: Auswertung (Feld-, Segment- und Ringgenauigkeit, Verwechslungen, Fehler in mm, Latenz mit 95-%-Wert, CSV); Darts im Spiel speichern ihre Vorhersage
+- ✅ App: Aufnahmemodus mit Drahtmodell über der Vorschau, automatische und manuelle Aufnahme, Bildfolge optional, Farbbilder aus den YUV-Ebenen
+- ✅ App: Sitzungsliste, Sitzung mit allen Aufnahmen, Labelmodus (Spitze antippen, Lupe beim Verschieben, Feld aus der Kalibrierung, Korrektur, Daneben, Pfeile gezogen, Nichts Neues, Vorher/Nachher)
+- ✅ App: Export als ZIP über den Teilen-Dialog nur nach Hinweis auf den Datenschutz; Sitzung löschen
+- ✅ App: Auswertungsbildschirm mit CSV-Export (zeigt bis M6, dass es noch nichts zu vergleichen gibt)
+- ✅ `ml/scripts/convert_app_export.py`: Export → YOLO (cal1–cal4, tip), Aufteilung pro Sitzung; Python-Tests lesen eine vom Dart-Code geschriebene Testdatei, in der CI frisch erzeugt
+- ✅ Messprotokoll für Tim: [EVALUATION.md](EVALUATION.md)
+- ✅ Core: 175 Tests grün; App: 54 Tests grün; Python: 4 Tests grün
+- ⬜ Am Handy prüfen (Tim): 50 Würfe aufnehmen, labeln und exportieren; die ZIP-Datei mit `bin/eval_sequences.dart` und `convert_app_export.py` lesen (Abnahme)
+- ⬜ Farbbilder auf iOS (BGRA-Bildstrom; bisher grau)
 ## M6 Klassische Wurferkennung ⬜
 ## M7 KI-Modell ⬜
 ## M8 Feinschliff und Veröffentlichung ⬜

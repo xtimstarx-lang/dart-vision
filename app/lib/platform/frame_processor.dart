@@ -40,6 +40,12 @@ abstract class FrameProcessor {
   /// board outline from the calibration); `null` measures the whole frame.
   void updateRegion(List<ImagePoint>? region);
 
+  /// Keeps (or stops keeping) the shrunk frames of the last seconds.
+  void setKeepSequence(bool keep);
+
+  /// The kept frames, oldest first (empty if none are kept).
+  Future<List<GrayFrame>> takeSequence();
+
   /// Stops processing and frees resources.
   Future<void> dispose();
 }
@@ -78,6 +84,12 @@ class InlineFrameProcessor implements FrameProcessor {
 
   /// The motion area currently in use (for tests).
   List<ImagePoint>? get region => _pipeline.region;
+
+  @override
+  void setKeepSequence(bool keep) => _pipeline.keepSequence = keep;
+
+  @override
+  Future<List<GrayFrame>> takeSequence() async => _pipeline.takeSequence();
 
   @override
   Future<void> dispose() => _results.close();

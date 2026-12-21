@@ -445,5 +445,222 @@
   "debugFrame": "Bildstrom / Drehung",
   "debugExposure": "Belichtung und Fokus",
   "debugLocked": "gesperrt",
-  "debugAuto": "automatisch"
+  "debugAuto": "automatisch",
+  "homeRecordings": "Aufnahmen und Auswertung",
+  "homeRecordingsSubtitle": "Würfe aufnehmen, labeln und exportieren",
+  "setupRecord": "Würfe aufnehmen",
+  "recordingTitle": "Würfe aufnehmen",
+  "recordingNeedsCalibration": "Zum Aufnehmen muss die Scheibe kalibriert sein.",
+  "recordingToSetup": "Zur Kalibrierung",
+  "recordingKeepSequence": "Bildfolge mitspeichern",
+  "recordingKeepSequenceHint": "Speichert zu jedem Wurf die letzten 2 Sekunden in Graustufen, für Tests der Erkennung. Braucht mehr Speicher.",
+  "recordingHint": "Nach jedem Wurf speichert die App ein Bild vorher und nachher, sobald die Scheibe wieder ruhig ist. Auch das Ziehen der Pfeile wird aufgenommen; beim Labeln markierst du es als „Pfeile gezogen“.",
+  "recordingStart": "Aufnahme starten",
+  "recordingCaptureNow": "Wurf jetzt aufnehmen",
+  "recordingFinish": "Beenden und labeln",
+  "recordingStatusStarting": "Wird vorbereitet …",
+  "recordingStatusWaiting": "Bereit für den nächsten Wurf",
+  "recordingStatusMoving": "Bewegung erkannt …",
+  "recordingStatusSaving": "Wird gespeichert …",
+  "recordingCount": "{count, plural, =0{Noch keine Aufnahme} =1{1 Aufnahme} other{{count} Aufnahmen}}",
+  "@recordingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingLast": "Zuletzt gespeichert: Nr. {id}",
+  "@recordingLast": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "recordingError": "Fehler: {error}",
+  "@recordingError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsTitle": "Aufnahmen",
+  "sessionsEmpty": "Noch keine Aufnahmen. Tippe auf „Neue Aufnahme“, richte die Kamera ein und kalibriere die Scheibe.",
+  "sessionsNew": "Neue Aufnahme",
+  "sessionsEvaluation": "Auswertung",
+  "sessionSubtitle": "{count, plural, =1{1 Aufnahme} other{{count} Aufnahmen}}, {labeled} gelabelt",
+  "@sessionSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "labeled": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionLabel": "Labeln",
+  "sessionExport": "Exportieren",
+  "sessionDelete": "Sitzung löschen",
+  "sessionDeleteTitle": "Sitzung löschen?",
+  "sessionDeleteText": "Alle Bilder und Labels dieser Sitzung werden vom Handy gelöscht.",
+  "sessionEmpty": "In dieser Sitzung wurde nichts aufgenommen.",
+  "exportWarningTitle": "Bilder exportieren?",
+  "exportWarningText": "Die Bilder zeigen die Scheibe und alles, was sonst im Bild ist, zum Beispiel den Raum oder Personen. Die ZIP-Datei verlässt das Handy erst, wenn du sie im nächsten Schritt teilst.",
+  "exportConfirm": "Exportieren",
+  "exportSubject": "DartVision-Aufnahmen {id}",
+  "@exportSubject": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Export fehlgeschlagen: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "captureTitle": "Nr. {id}",
+  "@captureTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "captureOpen": "noch nicht gelabelt",
+  "captureRemoval": "Pfeile gezogen",
+  "captureNothing": "Nichts Neues",
+  "captureManual": "per Knopf",
+  "captureLong": "lange Bewegung",
+  "labelTitle": "Nr. {id} labeln",
+  "@labelTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "labelHint": "Tippe die Spitze jedes neuen Pfeils an. Zum Verschieben den Punkt ziehen, die Lupe zeigt die Stelle vergrößert.",
+  "labelFull": "Drei Pfeile markiert. Mit „Letzten löschen“ entfernst du einen.",
+  "labelBefore": "Vorher",
+  "labelAfter": "Nachher",
+  "labelMiss": "Daneben",
+  "labelRemoval": "Pfeile gezogen",
+  "labelNothing": "Nichts Neues",
+  "labelUndo": "Letzten löschen",
+  "labelSave": "Speichern und weiter",
+  "labelDart": "{n}: {field}",
+  "@labelDart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "labelDartCorrected": "{n}: {field} (korrigiert)",
+  "@labelDartCorrected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "labelCorrectField": "Feld für Pfeil {n}",
+  "@labelCorrectField": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "labelSaved": "Gespeichert: {summary}",
+  "@labelSaved": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "labelDone": "Alle Aufnahmen dieser Sitzung sind gelabelt.",
+  "labelNoImage": "Bild nicht gefunden",
+  "labelPictureSemantics": "Bild der Scheibe zum Antippen der Pfeilspitzen",
+  "evaluationTitle": "Auswertung",
+  "evaluationLabeled": "Gelabelte Aufnahmen: {labeled} von {count}",
+  "@evaluationLabeled": {
+    "placeholders": {
+      "labeled": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evaluationNoPredictions": "Noch keine erkannten Würfe zum Vergleichen. Die automatische Erkennung kommt mit Meilenstein 6. Danach stehen hier Feld-, Segment- und Ring-Genauigkeit, die häufigsten Verwechslungen, der mittlere Fehler in mm und die Latenz.",
+  "evaluationDarts": "Verglichene Darts: {count}",
+  "@evaluationDarts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evaluationField": "Feld richtig",
+  "evaluationSegment": "Segment richtig",
+  "evaluationRing": "Ring richtig",
+  "evaluationError": "Mittlerer Fehler",
+  "evaluationErrorValue": "{count, plural, =1{{mm} mm (bei 1 Dart)} other{{mm} mm (bei {count} Darts)}}",
+  "@evaluationErrorValue": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evaluationLatency": "Latenz",
+  "evaluationLatencyValue": "Mittel {mean} ms, 95 % unter {p95} ms",
+  "@evaluationLatencyValue": {
+    "placeholders": {
+      "mean": {
+        "type": "String"
+      },
+      "p95": {
+        "type": "String"
+      }
+    }
+  },
+  "evaluationConfusions": "Häufigste Verwechslungen",
+  "evaluationConfusion": "{predicted} statt {actual}: {count}×",
+  "@evaluationConfusion": {
+    "placeholders": {
+      "predicted": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "evaluationShareCsv": "CSV teilen",
+  "sessionNotFound": "Sitzung nicht gefunden",
+  "labelNotFound": "Aufnahme nicht gefunden"
 }

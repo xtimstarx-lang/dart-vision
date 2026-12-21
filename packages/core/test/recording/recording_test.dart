@@ -88,8 +88,12 @@ void main() {
       final jpeg = gray.encodeJpeg(crop);
       final decoded = img.decodeJpg(jpeg)!;
       expect([decoded.width, decoded.height], [40, 30]);
-      // Brightness of the crop's left column: x = 8 → 32.
-      expect(decoded.getPixel(0, 10).r, closeTo(32, 6));
+      // Brightness of the crop's left column: x = 8 → 32, gray in all
+      // three channels (the encoder would tint one-channel images red).
+      final p = decoded.getPixel(0, 10);
+      expect(p.r, closeTo(32, 6));
+      expect(p.g, closeTo(p.r, 3));
+      expect(p.b, closeTo(p.r, 3));
 
       final colour = YuvFrame(
         y: gray.y,

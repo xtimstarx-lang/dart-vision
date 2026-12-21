@@ -11,3 +11,4 @@ Für die Offenlegung in der Diplomarbeit: welche Teile mit KI-Unterstützung ent
 | 2026-12-20 | M2 Spiellogik, Checkout, Statistik, Spielbildschirme, Speicherung, Tests | Claude (Anthropic) | Code und Tests geschrieben |
 | 2026-12-21 | M3 Bildverarbeitung (Bewegungsmaß), Kamera-Anbindung, Isolate, Setup-Assistent, Messwerte-Bildschirm, Tests | Claude (Anthropic) | Code, Tests und Texte geschrieben |
 | 2026-12-21 | M4 Homographie, Kalibrier-Prüfungen, Drahtmodell, Kalibrier-Bildschirm, Speicherung, Belichtungssperre, Tests | Claude (Anthropic) | Code, Tests und Texte geschrieben |
+| 2026-12-21 | M5 Wurf-Automat, Aufnahmeformat, JPEG/ZIP-Export, Auswertung, Aufnahme-, Label- und Auswertungsbildschirm, Python-Umwandlung, Tests | Claude (Anthropic) | Code, Tests und Texte geschrieben |

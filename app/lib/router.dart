@@ -9,6 +9,11 @@ import 'features/game/game_screen.dart';
 import 'features/game/game_setup_screen.dart';
 import 'features/game/summary_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/recording/evaluation_screen.dart';
+import 'features/recording/label_screen.dart';
+import 'features/recording/recording_screen.dart';
+import 'features/recording/session_screen.dart';
+import 'features/recording/sessions_screen.dart';
 import 'features/stats/stats_screen.dart';
 
 /// Route paths.
@@ -42,6 +47,22 @@ abstract final class Routes {
 
   /// Camera and vision figures.
   static const visionDebug = '/vision-debug';
+
+  /// Recording mode.
+  static const recording = '/recording';
+
+  /// All recording sessions.
+  static const recordings = '/recordings';
+
+  /// Accuracy figures.
+  static const evaluation = '/evaluation';
+
+  /// One recording session.
+  static String session(String id) => '$recordings/$id';
+
+  /// Label mode for one capture of a session.
+  static String label(String sessionId, int captureId) =>
+      '$recordings/$sessionId/label/$captureId';
 }
 
 /// Creates the app router.
@@ -80,6 +101,30 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: Routes.visionDebug,
       builder: (context, state) => const VisionDebugScreen(),
+    ),
+    GoRoute(
+      path: Routes.recording,
+      builder: (context, state) => const RecordingScreen(),
+    ),
+    GoRoute(
+      path: Routes.recordings,
+      builder: (context, state) => const SessionsScreen(),
+    ),
+    GoRoute(
+      path: '${Routes.recordings}/:id',
+      builder: (context, state) =>
+          SessionScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '${Routes.recordings}/:id/label/:capture',
+      builder: (context, state) => LabelScreen(
+        sessionId: state.pathParameters['id']!,
+        captureId: int.parse(state.pathParameters['capture']!),
+      ),
+    ),
+    GoRoute(
+      path: Routes.evaluation,
+      builder: (context, state) => const EvaluationScreen(),
     ),
   ],
 );

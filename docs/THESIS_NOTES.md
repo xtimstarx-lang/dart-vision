@@ -75,9 +75,26 @@ Kalibriert wird auf einem eingefrorenen Bild aus dem Kamerastrom, nicht auf eine
 
 Genauigkeit auf synthetischen Daten (SYNTHETISCH: simulierte Lochkamera, 1280×720, 65° Bildwinkel, Abstand 45–95 cm, Blickwinkel 30–60°, 200 zufällige Kameralagen, je 50 Prüfpunkte innerhalb des Doppelrings; `homography_test.dart`): Ohne Rauschen wird H auf besser als 10⁻⁶ rekonstruiert. Mit 0,5 px normalverteiltem Fehler beim Antippen der vier Kalibrierpunkte liegt der Fehler auf der Scheibe im Mittel bei 0,42 mm, das 95-%-Quantil bei 0,91 mm, das 99-%-Quantil bei 1,21 mm und der größte Einzelwert bei 2,74 mm. Mit acht Randpunkten sinken die Werte auf 0,30 mm (Mittel), 0,66 mm (95 %) und 1,43 mm (Maximum). Die Spezifikation verlangt „< 1 mm“; der Test prüft den mittleren Fehler je Kalibrierung und das 95-%-Quantil, weil einzelne Ausreißer bei flachem Blickwinkel und großem Abstand darüber liegen. Messungen mit echten Bildern folgen in M5.
 
+### 5.5 Aufnahme, Labeln und Export (M5)
+
+Der Aufnahmemodus nutzt einen einfachen Zustandsautomaten auf dem Bewegungsmaß aus 3.3: Ruhe → Bewegung → wieder ruhig. Gilt die Scheibe 400 ms lang als ruhig, nimmt die App das nächste Bild des Kamerastroms als Nachher-Bild; Vorher-Bild ist das Nachher-Bild der vorigen Aufnahme. Gespeichert wird nur der Ausschnitt um die Scheibe (umschließendes Rechteck des Scheibenrands bei r = 225 mm, abgebildet mit der Homographie, plus 5 % Rand), in der vollen Auflösung des Bildstroms als JPEG. Die Farbbilder entstehen aus den YUV-Ebenen des Bildstroms (Y in voller, U und V in halber Auflösung) nach BT.601 mit voller Bandbreite: R = Y + 1,402 (V − 128), G = Y − 0,344 (U − 128) − 0,714 (V − 128), B = Y + 1,772 (U − 128), in Festkomma-Arithmetik. Optional werden die verkleinerten Graubilder der letzten 2 s mitgespeichert, damit sich die Bewegungserkennung später am Laptop mit denselben Daten wiederholen lässt (`bin/eval_sequences.dart`).
+
+Beim Labeln tippt man die Spitze jedes neuen Pfeils auf dem Nachher-Bild an; gespeichert wird die Pixelkoordinate im ganzen Kamerabild. Das Feld ergibt sich aus der Kalibrierung (Bildpunkt → Scheibenpunkt mit H, dann Feld nach 3.1) und kann korrigiert werden; Korrekturen werden markiert. Aufnahmen ohne neuen Pfeil werden als „Pfeile gezogen“ oder „Nichts Neues“ markiert. Daraus folgt für jedes Bild, welche Pfeile darauf stecken (alle seit dem letzten Ziehen), was das KI-Training braucht.
+
+Der Export ist eine ZIP-Datei mit Metadaten (App-Version, Gerätemodell, Bildgröße, Bildwinkel, Kalibrierung, Schwellwerte), einer Zeile pro Dart in `throws.jsonl`, den Bildern und den Bildfolgen. Er verlässt das Handy nur über den Teilen-Dialog nach einem Hinweis, dass die Bilder auch den Raum zeigen können. Ein Python-Skript wandelt ihn in einen YOLO-Datensatz um (Klassen: vier Kalibrierpunkte und Pfeilspitze); geteilt wird nach Sitzungen, damit fast gleiche Bilder nicht zugleich im Training und im Test landen.
+
 ## 6. Evaluation
 
-*Offen (M5–M7).*
+Kennzahlen (umgesetzt in M5, `evaluation.dart`), jeweils über alle Darts mit Vorhersage und Wahrheit (Label oder Feld nach Korrektur im Spiel):
+
+- Feld-Genauigkeit: Anteil der Darts mit genau richtigem Feld.
+- Segment-Genauigkeit: richtige Zahl, unabhängig vom Ring (beide Bullfelder zählen als ein „Segment“, ebenso zwei Fehlwürfe).
+- Ring-Genauigkeit: richtiger Ring (Single, Double, Triple, 25, Bull, daneben), unabhängig von der Zahl. Innerer und äußerer Single-Bereich werden nicht unterschieden.
+- Häufigste Verwechslungen: Paare (vorhergesagt, tatsächlich) nach Anzahl, z. B. T20 statt S1.
+- Mittlerer Fehler in mm: Abstand zwischen vorhergesagter und gelabelter Spitze auf der Scheibe (beide mit H abgebildet), nur für Darts mit beiden Spitzen.
+- Latenz: Zeit vom Ende der Bewegung bis zum Ergebnis, Mittel und 95-%-Quantil.
+
+Messprotokoll: [EVALUATION.md](EVALUATION.md). Echte Messwerte folgen ab M6; bisher gibt es nur synthetische Testergebnisse (Kapitel 5).
 
 ## 7. Diskussion und Ausblick
 

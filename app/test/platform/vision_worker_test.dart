@@ -73,6 +73,28 @@ void main() {
     },
   );
 
+  test('the background isolate keeps and hands out the sequence', () async {
+    final worker = await VisionWorker.spawn(const VisionConfig());
+    expect(await worker.takeSequence(), isEmpty);
+    worker.setKeepSequence(true);
+    for (var i = 0; i < 3; i++) {
+      expect(worker.trySubmit(frame(i * 33333)), isTrue);
+      await worker.results.first;
+    }
+    final kept = await worker.takeSequence();
+    expect(kept, hasLength(3));
+    expect(kept.first.width, lessThan(640)); // shrunk
+    expect(kept.map((f) => f.timestampMicros), [0, 33333, 66666]);
+    worker.setKeepSequence(false);
+    expect(await worker.takeSequence(), isEmpty);
+
+    // A request still open when the worker stops gets an empty answer.
+    final pending = worker.takeSequence();
+    await worker.dispose();
+    expect(await pending, isEmpty);
+    expect(await worker.takeSequence(), isEmpty);
+  });
+
   test('BGRA frames are converted to brightness', () {
     final bgra = Uint8List.fromList([0, 0, 255, 255, 255, 255, 255, 255]);
     final g = grayFromCameraFrame(
@@ -93,10 +115,12 @@ void main() {
     final p = InlineFrameProcessor(const VisionConfig());
     final results = <PipelineResult>[];
     p.results.listen(results.add);
+    p.setKeepSequence(true);
     p.trySubmit(frame(0));
     p.updateConfig(const VisionConfig(minDiffThreshold: 9));
     p.trySubmit(frame(1));
     expect(results.last.motion.threshold, 9);
+    expect(await p.takeSequence(), hasLength(2));
     await p.dispose();
   });
 

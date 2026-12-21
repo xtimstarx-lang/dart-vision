@@ -37,6 +37,12 @@ jobs:
       - run: dart analyze --fatal-infos
       - name: Tests mit Abdeckung (mindestens 90 %)
         run: ../../tool/check_coverage.sh
+      # Das Export-Format der App (M5) mit den Python-Skripten prüfen: die
+      # Testdatei wird frisch vom Dart-Code geschrieben, dann liest Python sie.
+      - name: Export-ZIP mit ml/scripts lesen
+        run: |
+          dart run tool/make_export_fixture.dart
+          python3 -m unittest discover ../../ml/tests -v
 
   app:
     name: App (Flutter) und Android-APK

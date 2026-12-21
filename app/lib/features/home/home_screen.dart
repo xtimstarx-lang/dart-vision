@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_info.dart';
 import '../../data/match_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
@@ -12,9 +13,6 @@ import '../game/game_controller.dart';
 class HomeScreen extends ConsumerWidget {
   /// Creates the start screen.
   const HomeScreen({super.key});
-
-  /// App version shown in the footer; kept in sync with pubspec.yaml.
-  static const appVersion = '0.4.0';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +100,13 @@ class HomeScreen extends ConsumerWidget {
                   title: l10n.homeCamera,
                   subtitle: l10n.homeCameraSubtitle,
                   onTap: () => context.push(Routes.cameraSetup),
+                ),
+                entry(
+                  key: const Key('homeRecordings'),
+                  icon: Icons.photo_library,
+                  title: l10n.homeRecordings,
+                  subtitle: l10n.homeRecordingsSubtitle,
+                  onTap: () => context.push(Routes.recordings),
                 ),
                 entry(
                   key: const Key('homeBoardTest'),

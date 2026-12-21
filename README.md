@@ -10,12 +10,12 @@ Die vollständige Spezifikation steht in [docs/BAU_PROMPT.md](docs/BAU_PROMPT.md
 |---|---|
 | `packages/core/` | Pure-Dart-Paket ohne Flutter: Scheibengeometrie, Punkteberechnung, X01-Spielregeln, Checkout-Wege, Statistik, später Bildverarbeitung. Läuft mit `dart test` und als Kommandozeilenwerkzeug. |
 | `app/` | Flutter-App (Android, iOS): Kamera, Oberfläche, Speicherung. |
-| `ml/` | (ab Meilenstein 7) Python-Skripte und Colab-Notebook für das KI-Modell. |
+| `ml/` | Python-Skripte: Export der App in einen YOLO-Datensatz umwandeln (M5), ab Meilenstein 7 Training und Colab-Notebook. Siehe [ml/README.md](ml/README.md). |
 | `site/` | (ab Meilenstein 8) Landingpage mit APK-Download. |
 | `docs/` | Entscheidungen, Fortschritt, Notizen für die Diplomarbeit. |
 | `tool/` | Hilfsskripte: `setup_cloud.sh` (Umgebung einrichten), `check_coverage.sh` (Core-Tests mit Abdeckung). |
 
-Im Core-Paket außerdem: `dart run benchmark/motion_benchmark.dart` (Rechenzeit des Bewegungsmaßes) und `dart run bin/eval_sequences.dart <Ordner>` (wertet eine aufgezeichnete Bildfolge aus).
+Im Core-Paket außerdem: `dart run benchmark/motion_benchmark.dart` (Rechenzeit des Bewegungsmaßes) und `dart run bin/eval_sequences.dart <Ordner|Export.zip>` (wertet aufgezeichnete Bildfolgen oder einen Export des Aufnahmemodus aus). Wie Aufnahmen für die Arbeit entstehen, steht in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## App auf das Handy bringen (Android)
 
@@ -46,4 +46,4 @@ Bei jedem Push und Pull Request prüft GitHub Actions Formatierung, Analyse und 
 
 ## Datenschutz
 
-Alles läuft auf dem Gerät. Die App braucht keinen Server und schickt keine Bilder oder Daten ins Internet.
+Alles läuft auf dem Gerät. Die App braucht keinen Server und schickt keine Bilder oder Daten ins Internet. Bilder aus dem Aufnahmemodus verlassen das Handy nur, wenn man sie selbst über „Exportieren“ und den Teilen-Dialog weitergibt; vorher weist die App darauf hin, dass die Bilder auch den Raum zeigen können.

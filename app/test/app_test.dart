@@ -11,8 +11,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('DartVision'), findsOneWidget);
-    await tester.tap(find.text('Dartscheibe testen'));
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Dartscheibe testen');
 
     expect(find.text('Tippe auf ein Feld der Scheibe.'), findsOneWidget);
 

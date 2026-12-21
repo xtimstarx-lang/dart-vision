@@ -76,12 +76,25 @@ class YuvFrame {
 
   /// [crop] as a JPEG file (colour if the frame has colour).
   Uint8List encodeJpeg(CropRect crop, {int quality = 90}) {
-    final bytes = pixels(crop);
+    var bytes = pixels(crop);
+    if (!hasColor) {
+      // The JPEG encoder of `image` reads R, G and B even from one-channel
+      // images (G and B are 0 there), which tints gray pictures red. So
+      // gray is written as three equal channels.
+      final rgb = Uint8List(bytes.length * 3);
+      for (var i = 0, j = 0; i < bytes.length; i++, j += 3) {
+        final g = bytes[i];
+        rgb[j] = g;
+        rgb[j + 1] = g;
+        rgb[j + 2] = g;
+      }
+      bytes = rgb;
+    }
     final image = img.Image.fromBytes(
       width: crop.width,
       height: crop.height,
       bytes: bytes.buffer,
-      numChannels: hasColor ? 3 : 1,
+      numChannels: 3,
     );
     return img.encodeJpg(image, quality: quality);
   }
