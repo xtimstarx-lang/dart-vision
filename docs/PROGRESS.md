@@ -57,7 +57,8 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ App: 29 Tests grün (Berechtigungen, Lebenszyklus, Teilen der Kamera, Isolate)
 - ⬜ Am Handy prüfen (Tim): Vorschau stabil, mindestens 15 verarbeitete Bilder pro Sekunde im Messwerte-Bildschirm, Speicher nach 10 Minuten nicht gewachsen, Kamera nach Verlassen frei
 - ⬜ „Ganze Scheibe sichtbar“ prüft vorerst der Nutzer per Häkchen; nach der Kalibrierung prüft die App, ob der Rand der Scheibe im Bild liegt
-- ⬜ iOS-Build einmal über die CI anstoßen (macOS-Runner)
+- ✅ iPhone-App über die CI gebaut (2026-12-22, Commit 272f25c): Release, unsigniert, 20,3 MB, ab iOS 15; Kamera-Berechtigung nachweislich einkompiliert
+- ⬜ iPhone-App auf Tims iPhone installiert (über AltStore)
 
 ## M4 Kalibrierung 🟡
 

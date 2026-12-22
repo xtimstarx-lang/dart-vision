@@ -188,3 +188,7 @@ Der erste Bau auf GitHub brach ab: `permission_handler_android` 14.2.1 verlangt 
 ## 2026-12-22 · Gebaut wird mit Java 21 (M0)
 
 Der zweite Bau auf GitHub brach in der Lint-Prüfung des Kamera-Plugins ab (`NoSuchMethodError: List.removeLast`). Diese Methode gibt es erst ab Java 21, die CI nutzte Java 17. Statt Lint abzuschalten, läuft Gradle jetzt mit Java 21. Der App-Code wird weiterhin für Java 17 übersetzt (`compileOptions`, `jvmTarget`).
+
+## 2026-12-22 · iPhone-Tests zuerst über AltStore (M0)
+
+Tim testet auf einem iPhone und hat einen Windows-PC. Für die ersten Tests baut die CI eine unsignierte IPA, die AltStore mit einer kostenlosen Apple-ID signiert (Tims Entscheidung). Nachteil: Die App muss alle 7 Tage erneuert werden. Für TestFlight und den App Store ist später das bezahlte Entwicklerkonto nötig.

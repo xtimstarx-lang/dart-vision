@@ -26,6 +26,16 @@ Im Core-Paket außerdem: `dart run bin/eval_sequences.dart <Ordner|Export.zip>` 
 
 Bis Meilenstein 8 signiert jeder Bau mit einem eigenen Testschlüssel. Eine neuere Version lässt sich deshalb erst installieren, wenn die alte gelöscht ist, und dabei gehen Spiele, Kalibrierung und Aufnahmen verloren. Aufnahmen also vorher exportieren.
 
+## App auf das iPhone bringen (Windows-PC, ohne Entwicklerkonto)
+
+Die iPhone-App entsteht nur auf Wunsch, weil macOS-Zeit bei GitHub teuer ist: **Actions → CI → Run workflow**, Haken bei „iPhone-App statt der APK bauen“. Sie ist nicht signiert; das übernimmt AltStore mit einer kostenlosen Apple-ID.
+
+1. [AltStore nach der offiziellen Anleitung einrichten](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows) (iTunes, AltServer, AltStore auf dem iPhone). Am iPhone danach der Apple-ID vertrauen und den Entwicklermodus einschalten.
+2. Am iPhone den Lauf auf GitHub öffnen, unten `DartVision-iPhone` laden und die ZIP in „Dateien“ antippen.
+3. `DartVision.ipa` über „Teilen“ mit AltStore öffnen. AltServer muss dabei am PC laufen, iPhone und PC im selben WLAN oder per Kabel verbunden.
+
+Mit einer kostenlosen Apple-ID läuft die App 7 Tage und muss dann in AltStore erneuert werden; höchstens 3 solche Apps passen gleichzeitig auf ein iPhone.
+
 ## Entwickeln
 
 Voraussetzung: Flutter 3.50.3 (stable). In einer frischen Linux-Umgebung richtet `tool/setup_cloud.sh` alles ein.
