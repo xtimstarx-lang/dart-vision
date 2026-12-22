@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "at.dartvision.dartvision_app"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 14 needs API 37 to compile; Flutter 3.50 defaults
+    // to 36. This does not change which phones can run the app (minSdk/targetSdk).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

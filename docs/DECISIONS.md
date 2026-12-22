@@ -180,3 +180,7 @@ Mit 1080p wäre die Spitze feiner aufgelöst, die Rechenzeit pro Wurf stiege abe
 ## 2026-12-22 · Synthetische Auswertung mit eigenem Startwert (M6)
 
 Die Schwellwerte wurden an künstlichen Würfen mit Startwert 5 eingestellt; dort waren am Ende 97,2 % der Felder richtig (622 von 640). Mit einem frischen Startwert sind es deutlich weniger (siehe THESIS_NOTES 5.6). In die Arbeit gehören nur Zahlen mit einem Startwert, der nicht zum Einstellen benutzt wurde, und auch die sind als SYNTHETISCH zu kennzeichnen.
+
+## 2026-12-22 · Übersetzt wird gegen Android API 37 (M0)
+
+Der erste Bau auf GitHub brach ab: `permission_handler_android` 14.2.1 verlangt `compileSdk` 37, Flutter 3.50.3 gibt 36 vor. Die App setzt den Wert deshalb selbst auf 37. Welche Handys die App ausführen können (`minSdk` 24) und welches Verhalten Android ihr gegenüber zeigt (`targetSdk` 36), ändert sich dadurch nicht.
