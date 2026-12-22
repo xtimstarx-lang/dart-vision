@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import '../board/board_point.dart';
 import '../board/board_spec.dart';
+import 'camera_anchors.dart';
+import 'gray_frame.dart';
 import 'homography.dart';
 import 'image_point.dart';
 
@@ -70,6 +72,7 @@ class Calibration {
     required this.points,
     required this.createdAt,
     this.bullErrorMm,
+    this.anchors,
   }) : boardToImage = imageToBoard.inverse();
 
   /// Restores a calibration from [toJson].
@@ -83,6 +86,9 @@ class Calibration {
     ],
     createdAt: DateTime.parse(json['createdAt']! as String),
     bullErrorMm: (json['bullErrorMm'] as num?)?.toDouble(),
+    anchors: json['anchors'] == null
+        ? null
+        : CameraAnchors.fromJson(json['anchors']! as Map<String, Object?>),
   );
 
   /// Error from which the bull check is shown as a warning.
@@ -115,8 +121,24 @@ class Calibration {
   /// placed; `null` without a fifth point.
   final double? bullErrorMm;
 
+  /// Pictures of the calibration points, to notice later that the phone was
+  /// moved; `null` for calibrations saved before milestone 6.
+  final CameraAnchors? anchors;
+
   /// Whether [bullErrorMm] is large enough to warn about.
   bool get hasBullWarning => (bullErrorMm ?? 0) >= warnBullErrorMm;
+
+  /// The same calibration with [anchors] cut out of [frame], the picture
+  /// the points were tapped on.
+  Calibration withAnchors(GrayFrame frame) => Calibration(
+    imageToBoard: imageToBoard,
+    imageWidth: imageWidth,
+    imageHeight: imageHeight,
+    points: points,
+    createdAt: createdAt,
+    bullErrorMm: bullErrorMm,
+    anchors: CameraAnchors.fromFrame(frame, points),
+  );
 
   /// Whether this calibration fits frames of the given size.
   bool matchesImage(int width, int height) =>
@@ -131,6 +153,7 @@ class Calibration {
     'points': [for (final p in points) p.toJson()],
     'createdAt': createdAt.toIso8601String(),
     'bullErrorMm': bullErrorMm,
+    if (anchors != null) 'anchors': anchors!.toJson(),
   };
 
   /// Checks the tapped [points] (K1–K4 and optionally the bull) on an image

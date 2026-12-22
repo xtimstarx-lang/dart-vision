@@ -1,9 +1,12 @@
 import 'dart:collection';
 
+import 'calibration.dart';
 import 'gray_frame.dart';
 import 'image_ops.dart';
 import 'image_point.dart';
 import 'motion_detector.dart';
+import 'throw_detector.dart';
+import 'turn_automaton.dart';
 import 'vision_config.dart';
 
 /// What the pipeline found in one frame.
@@ -15,6 +18,10 @@ class PipelineResult {
     required this.height,
     required this.motion,
     required this.processingMicros,
+    this.phase,
+    this.dartsInTurn = 0,
+    this.events = const [],
+    this.snapshot,
   });
 
   /// Capture time of the frame.
@@ -31,14 +38,27 @@ class PipelineResult {
 
   /// Time the pipeline needed for this frame.
   final int processingMicros;
+
+  /// State of the dart detection, `null` while it is off.
+  final TurnPhase? phase;
+
+  /// Darts thrown in the current turn as far as the detection knows.
+  final int dartsInTurn;
+
+  /// What the dart detection found in this frame.
+  final List<TurnEvent> events;
+
+  /// Pictures of the comparison made in this frame, only with
+  /// [VisionPipeline.keepSnapshots].
+  final DetectionSnapshot? snapshot;
 }
 
 /// The image processing chain, independent of where frames come from
 /// (camera or recorded sequence) and where it runs (app isolate or test).
 ///
-/// M3 contains the motion measurement, M4 restricts it to the board
-/// ([region]); the throw state machine and dart detection are added in
-/// later milestones.
+/// Every frame goes through the motion measurement, restricted to the board
+/// if [region] is set. With [startDetection] the frames are also searched
+/// for darts whenever the picture becomes still.
 class VisionPipeline {
   /// Creates a pipeline.
   VisionPipeline({VisionConfig config = const VisionConfig()})
@@ -51,10 +71,32 @@ class VisionPipeline {
   int _maskHeight = -1;
   bool _keepSequence = false;
   final Queue<GrayFrame> _sequence = Queue();
+  ThrowDetector? _detector;
+
+  /// Whether results carry the pictures of a comparison (debug view). Off
+  /// by default: they are large.
+  bool keepSnapshots = false;
 
   /// Current settings.
   VisionConfig get config => _motion.config;
-  set config(VisionConfig value) => _motion.config = value;
+  set config(VisionConfig value) {
+    _motion.config = value;
+    _detector?.config = value;
+  }
+
+  /// The running dart detection, `null` while it is off.
+  ThrowDetector? get detector => _detector;
+
+  /// Starts looking for darts with the camera calibrated by [calibration];
+  /// the board must be empty. Also restricts the motion measurement to the
+  /// board.
+  void startDetection(Calibration calibration) {
+    region = calibration.outline(Calibration.motionRegionRadiusMm);
+    _detector = ThrowDetector(calibration, config: config);
+  }
+
+  /// Stops looking for darts.
+  void stopDetection() => _detector = null;
 
   /// The motion detector (e.g. to set a board mask).
   MotionDetector get motionDetector => _motion;
@@ -90,6 +132,12 @@ class VisionPipeline {
     _updateMask(frame);
     final motion = _motion.update(frame);
     if (_keepSequence) _keep(frame.timestampMicros);
+    final detector = _detector;
+    final fits =
+        detector != null &&
+        detector.calibration.matchesImage(frame.width, frame.height);
+    if (detector != null) detector.lastSnapshot = null;
+    final events = fits ? detector.process(frame, motion) : const <TurnEvent>[];
     _watch.stop();
     return PipelineResult(
       timestampMicros: frame.timestampMicros,
@@ -97,6 +145,10 @@ class VisionPipeline {
       height: frame.height,
       motion: motion,
       processingMicros: _watch.elapsedMicroseconds,
+      phase: fits ? detector.automaton.phase : null,
+      dartsInTurn: fits ? detector.automaton.dartsInTurn : 0,
+      events: events,
+      snapshot: keepSnapshots ? detector?.lastSnapshot : null,
     );
   }
 
@@ -104,6 +156,7 @@ class VisionPipeline {
   void reset() {
     _motion.reset();
     _sequence.clear();
+    _detector?.forgetStill();
   }
 
   void _keep(int t) {

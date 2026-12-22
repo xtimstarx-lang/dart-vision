@@ -1,7 +1,6 @@
 import 'package:dart_vision_core/dart_vision_core.dart';
+import 'package:dart_vision_core/synthetic.dart';
 import 'package:test/test.dart';
-
-import 'synthetic_camera.dart';
 
 void main() {
   final cam = SyntheticCamera.placed(); // 70 cm, 45°, from below

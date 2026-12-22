@@ -77,6 +77,7 @@ void main() {
     expect(out.toString(), contains('000001,10,'));
     expect(summary, contains('1 Aufnahmen, 1 gelabelt, 1 Darts'));
     expect(summary, contains('Keine Vorhersagen'));
+    expect(summary, contains('1 gelabelte Aufnahmen ohne Bilder'));
 
     // With predictions the report is printed.
     final withPrediction = RecordingSession(session.meta, [

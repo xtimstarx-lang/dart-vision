@@ -8,6 +8,7 @@ import '../vision/throughput.dart';
 import '../vision/throw_state_machine.dart';
 import '../vision/vision_config.dart';
 import '../vision/vision_pipeline.dart';
+import 'session_replay.dart';
 
 /// Runs the pipeline and the throw state machine over recorded frames and
 /// writes one CSV line per frame (used by `bin/eval_sequences.dart`).
@@ -86,7 +87,9 @@ class SequenceEvaluator {
 
 /// Evaluates a sequence folder or an export ZIP; returns the text for
 /// stderr. With a ZIP, the settings come from the export unless [config]
-/// is given, and the accuracy report covers its labelled darts.
+/// is given. The report compares the labels first with the predictions the
+/// app made while recording, then with the detection run again on the stored
+/// pictures (with the current code and settings).
 Future<String> evaluatePath(
   String path,
   StringSink out, {
@@ -108,9 +111,11 @@ Future<String> evaluatePath(
           '${archive.sequenceFolders.length} Bildfolgen',
       eval.summary(),
       if (report.count == 0)
-        'Keine Vorhersagen zum Vergleichen (Erkennung folgt in M6).'
+        'Keine Vorhersagen vom Handy zum Vergleichen.'
       else
-        report.summaryCsv().trim(),
+        'Vorhersagen vom Handy:\n${report.summaryCsv().trim()}',
+      if (session.captures.any((c) => c.label != null))
+        replaySession(session, archive.fileOrNull, config: config).summary(),
     ].join('\n');
   }
   final dir = Directory(path);

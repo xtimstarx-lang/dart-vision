@@ -3,10 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dart_vision_core/dart_vision_core.dart';
+import 'package:dart_vision_core/synthetic.dart';
 import 'package:image/image.dart' as img;
 import 'package:test/test.dart';
-
-import '../vision/synthetic_camera.dart';
 
 /// Calibration of a SYNTHETIC camera (1280 × 720) seen from below right.
 Calibration syntheticCalibration() {

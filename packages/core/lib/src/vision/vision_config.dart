@@ -13,6 +13,22 @@ class VisionConfig {
     this.settleMicros = 400000,
     this.longMotionMicros = 1500000,
     this.sequenceMicros = 2000000,
+    this.hFovDegrees = 65,
+    this.minChangeThreshold = 7,
+    this.changeNoiseFactor = 5,
+    this.shiftTolerancePx = 0.6,
+    this.largeChangeFraction = 0.15,
+    this.maxBlobMm2 = 9000,
+    this.minDartSupport = 0.6,
+    this.maxTiltDegrees = 35,
+    this.minElongation = 2,
+    this.minConfidence = 0.6,
+    this.tipSigmaMm = 1.5,
+    this.stillFrames = 4,
+    this.referenceIntervalMicros = 500000,
+    this.referenceWeight = 0.1,
+    this.maxCameraShiftPx = 2,
+    this.occludedRetryMicros = 1000000,
   });
 
   /// Restores a configuration from [toJson]; missing keys keep defaults.
@@ -33,6 +49,38 @@ class VisionConfig {
           (json['longMotionMicros'] as num?)?.toInt() ?? d.longMotionMicros,
       sequenceMicros:
           (json['sequenceMicros'] as num?)?.toInt() ?? d.sequenceMicros,
+      hFovDegrees: (json['hFovDegrees'] as num?)?.toDouble() ?? d.hFovDegrees,
+      minChangeThreshold:
+          (json['minChangeThreshold'] as num?)?.toInt() ?? d.minChangeThreshold,
+      changeNoiseFactor:
+          (json['changeNoiseFactor'] as num?)?.toDouble() ??
+          d.changeNoiseFactor,
+      shiftTolerancePx:
+          (json['shiftTolerancePx'] as num?)?.toDouble() ?? d.shiftTolerancePx,
+      largeChangeFraction:
+          (json['largeChangeFraction'] as num?)?.toDouble() ??
+          d.largeChangeFraction,
+      maxBlobMm2: (json['maxBlobMm2'] as num?)?.toDouble() ?? d.maxBlobMm2,
+      minDartSupport:
+          (json['minDartSupport'] as num?)?.toDouble() ?? d.minDartSupport,
+      maxTiltDegrees:
+          (json['maxTiltDegrees'] as num?)?.toDouble() ?? d.maxTiltDegrees,
+      minElongation:
+          (json['minElongation'] as num?)?.toDouble() ?? d.minElongation,
+      minConfidence:
+          (json['minConfidence'] as num?)?.toDouble() ?? d.minConfidence,
+      tipSigmaMm: (json['tipSigmaMm'] as num?)?.toDouble() ?? d.tipSigmaMm,
+      stillFrames: (json['stillFrames'] as num?)?.toInt() ?? d.stillFrames,
+      referenceIntervalMicros:
+          (json['referenceIntervalMicros'] as num?)?.toInt() ??
+          d.referenceIntervalMicros,
+      referenceWeight:
+          (json['referenceWeight'] as num?)?.toDouble() ?? d.referenceWeight,
+      maxCameraShiftPx:
+          (json['maxCameraShiftPx'] as num?)?.toDouble() ?? d.maxCameraShiftPx,
+      occludedRetryMicros:
+          (json['occludedRetryMicros'] as num?)?.toInt() ??
+          d.occludedRetryMicros,
     );
   }
 
@@ -65,6 +113,67 @@ class VisionConfig {
   /// Length of the gray image sequence kept for recordings.
   final int sequenceMicros;
 
+  /// Horizontal field of view of the camera in degrees; needed to tell in
+  /// which image direction a dart sticks out of the board.
+  final double hFovDegrees;
+
+  /// A pixel of the still picture only counts as changed against the
+  /// reference if it differs by more than this (0–255).
+  final int minChangeThreshold;
+
+  /// Noise rule for the still picture: threshold = [changeNoiseFactor] × σ.
+  final double changeNoiseFactor;
+
+  /// Shift of the picture (pixels) that must not show up as a change, e.g.
+  /// when the board vibrates after a hit. Edges get a threshold that is
+  /// higher by their brightness step per pixel times this value.
+  final double shiftTolerancePx;
+
+  /// Share of changed board pixels (0–1) from which the change is a person or
+  /// a hand, not darts. A dart changes about 1–3 %.
+  final double largeChangeFraction;
+
+  /// A single changed area larger than this (square millimetres at board
+  /// distance) is a hand or a person as well. A dart with its shadow covers
+  /// up to about 3500 mm².
+  final double maxBlobMm2;
+
+  /// Share of the expected dart length that must have changed along a
+  /// straight line for a dart.
+  final double minDartSupport;
+
+  /// Largest angle in the image between a dart and the expected direction of
+  /// a dart that sticks straight in.
+  final double maxTiltDegrees;
+
+  /// Smallest length ÷ width of a dart (from the main axes of its pixels,
+  /// after removing the perspective shortening). The spec suggests 3, but
+  /// flights are wide: synthetic darts have 2.5–4.5.
+  final double minElongation;
+
+  /// Darts with less confidence (0–1) are marked as uncertain.
+  final double minConfidence;
+
+  /// Assumed standard deviation of the tip position in millimetres. Decides
+  /// how close to a wire a dart counts as uncertain.
+  final double tipSigmaMm;
+
+  /// Number of quiet frames averaged into the still picture.
+  final int stillFrames;
+
+  /// While nothing moves, the reference is updated this often.
+  final int referenceIntervalMicros;
+
+  /// Weight of the new picture in the slowly moving reference (0–1).
+  final double referenceWeight;
+
+  /// If the calibration points moved by more than this many pixels, the phone
+  /// was moved and has to be calibrated again.
+  final double maxCameraShiftPx;
+
+  /// While someone stands in front of the board, look again this often.
+  final int occludedRetryMicros;
+
   /// A copy with the given values replaced.
   VisionConfig copyWith({
     int? motionWidth,
@@ -75,6 +184,22 @@ class VisionConfig {
     int? settleMicros,
     int? longMotionMicros,
     int? sequenceMicros,
+    double? hFovDegrees,
+    int? minChangeThreshold,
+    double? changeNoiseFactor,
+    double? shiftTolerancePx,
+    double? largeChangeFraction,
+    double? maxBlobMm2,
+    double? minDartSupport,
+    double? maxTiltDegrees,
+    double? minElongation,
+    double? minConfidence,
+    double? tipSigmaMm,
+    int? stillFrames,
+    int? referenceIntervalMicros,
+    double? referenceWeight,
+    double? maxCameraShiftPx,
+    int? occludedRetryMicros,
   }) => VisionConfig(
     motionWidth: motionWidth ?? this.motionWidth,
     minDiffThreshold: minDiffThreshold ?? this.minDiffThreshold,
@@ -84,6 +209,23 @@ class VisionConfig {
     settleMicros: settleMicros ?? this.settleMicros,
     longMotionMicros: longMotionMicros ?? this.longMotionMicros,
     sequenceMicros: sequenceMicros ?? this.sequenceMicros,
+    hFovDegrees: hFovDegrees ?? this.hFovDegrees,
+    minChangeThreshold: minChangeThreshold ?? this.minChangeThreshold,
+    changeNoiseFactor: changeNoiseFactor ?? this.changeNoiseFactor,
+    shiftTolerancePx: shiftTolerancePx ?? this.shiftTolerancePx,
+    largeChangeFraction: largeChangeFraction ?? this.largeChangeFraction,
+    maxBlobMm2: maxBlobMm2 ?? this.maxBlobMm2,
+    minDartSupport: minDartSupport ?? this.minDartSupport,
+    maxTiltDegrees: maxTiltDegrees ?? this.maxTiltDegrees,
+    minElongation: minElongation ?? this.minElongation,
+    minConfidence: minConfidence ?? this.minConfidence,
+    tipSigmaMm: tipSigmaMm ?? this.tipSigmaMm,
+    stillFrames: stillFrames ?? this.stillFrames,
+    referenceIntervalMicros:
+        referenceIntervalMicros ?? this.referenceIntervalMicros,
+    referenceWeight: referenceWeight ?? this.referenceWeight,
+    maxCameraShiftPx: maxCameraShiftPx ?? this.maxCameraShiftPx,
+    occludedRetryMicros: occludedRetryMicros ?? this.occludedRetryMicros,
   );
 
   /// JSON representation (stored with recordings and settings).
@@ -96,6 +238,22 @@ class VisionConfig {
     'settleMicros': settleMicros,
     'longMotionMicros': longMotionMicros,
     'sequenceMicros': sequenceMicros,
+    'hFovDegrees': hFovDegrees,
+    'minChangeThreshold': minChangeThreshold,
+    'changeNoiseFactor': changeNoiseFactor,
+    'shiftTolerancePx': shiftTolerancePx,
+    'largeChangeFraction': largeChangeFraction,
+    'maxBlobMm2': maxBlobMm2,
+    'minDartSupport': minDartSupport,
+    'maxTiltDegrees': maxTiltDegrees,
+    'minElongation': minElongation,
+    'minConfidence': minConfidence,
+    'tipSigmaMm': tipSigmaMm,
+    'stillFrames': stillFrames,
+    'referenceIntervalMicros': referenceIntervalMicros,
+    'referenceWeight': referenceWeight,
+    'maxCameraShiftPx': maxCameraShiftPx,
+    'occludedRetryMicros': occludedRetryMicros,
   };
 
   @override
@@ -108,10 +266,26 @@ class VisionConfig {
       other.motionFraction == motionFraction &&
       other.settleMicros == settleMicros &&
       other.longMotionMicros == longMotionMicros &&
-      other.sequenceMicros == sequenceMicros;
+      other.sequenceMicros == sequenceMicros &&
+      other.hFovDegrees == hFovDegrees &&
+      other.minChangeThreshold == minChangeThreshold &&
+      other.changeNoiseFactor == changeNoiseFactor &&
+      other.shiftTolerancePx == shiftTolerancePx &&
+      other.largeChangeFraction == largeChangeFraction &&
+      other.maxBlobMm2 == maxBlobMm2 &&
+      other.minDartSupport == minDartSupport &&
+      other.maxTiltDegrees == maxTiltDegrees &&
+      other.minElongation == minElongation &&
+      other.minConfidence == minConfidence &&
+      other.tipSigmaMm == tipSigmaMm &&
+      other.stillFrames == stillFrames &&
+      other.referenceIntervalMicros == referenceIntervalMicros &&
+      other.referenceWeight == referenceWeight &&
+      other.maxCameraShiftPx == maxCameraShiftPx &&
+      other.occludedRetryMicros == occludedRetryMicros;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     motionWidth,
     minDiffThreshold,
     noiseFactor,
@@ -120,5 +294,21 @@ class VisionConfig {
     settleMicros,
     longMotionMicros,
     sequenceMicros,
-  );
+    hFovDegrees,
+    minChangeThreshold,
+    changeNoiseFactor,
+    shiftTolerancePx,
+    largeChangeFraction,
+    maxBlobMm2,
+    minDartSupport,
+    maxTiltDegrees,
+    minElongation,
+    minConfidence,
+    tipSigmaMm,
+    stillFrames,
+    referenceIntervalMicros,
+    referenceWeight,
+    maxCameraShiftPx,
+    occludedRetryMicros,
+  ]);
 }

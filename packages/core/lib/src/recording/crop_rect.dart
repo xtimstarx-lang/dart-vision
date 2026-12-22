@@ -48,6 +48,18 @@ class CropRect {
     return CropRect(x0, y0, x1 - x0, y1 - y0);
   }
 
+  /// The smallest rectangle that contains this one and [other].
+  CropRect union(CropRect other) {
+    final x0 = math.min(x, other.x);
+    final y0 = math.min(y, other.y);
+    return CropRect(
+      x0,
+      y0,
+      math.max(x + width, other.x + other.width) - x0,
+      math.max(y + height, other.y + other.height) - y0,
+    );
+  }
+
   /// Left edge.
   final int x;
 

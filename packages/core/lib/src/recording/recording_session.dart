@@ -296,6 +296,9 @@ class ExportArchive {
   /// Bytes of the file [name], e.g. a picture.
   Uint8List file(String name) => _bytes(name);
 
+  /// Like [file], but `null` if there is no such file.
+  Uint8List? fileOrNull(String name) => _archive.find(name)?.content;
+
   Uint8List _bytes(String name) {
     final f = _archive.find(name);
     if (f == null) throw FormatException('Missing $name in the export');

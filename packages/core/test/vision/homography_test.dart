@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:dart_vision_core/dart_vision_core.dart';
+import 'package:dart_vision_core/synthetic.dart';
 import 'package:test/test.dart';
-
-import 'synthetic_camera.dart';
 
 /// Largest difference of two normalised matrices.
 double matrixError(Homography a, Homography b) {

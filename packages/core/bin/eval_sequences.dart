@@ -5,8 +5,8 @@
 //
 // <folder>: a sequence (sequence.json and PGM frames, see SequenceWriter).
 // <export.zip>: an export of the app's recording mode; all its sequences
-// are processed and the labelled darts are evaluated (from M6 on, when
-// there are predictions to compare).
+// are processed, and the dart detection runs again over the pictures before
+// and after every labelled capture.
 import 'dart:convert';
 import 'dart:io';
 

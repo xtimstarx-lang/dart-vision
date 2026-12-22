@@ -127,6 +127,22 @@ void main() {
       noiseFactor: 3.5,
       thresholdWindowMicros: 1000,
       motionFraction: 0.01,
+      hFovDegrees: 70,
+      minChangeThreshold: 9,
+      changeNoiseFactor: 6,
+      shiftTolerancePx: 0.8,
+      largeChangeFraction: 0.2,
+      maxBlobMm2: 8000,
+      minDartSupport: 0.7,
+      maxTiltDegrees: 30,
+      minElongation: 2.5,
+      minConfidence: 0.7,
+      tipSigmaMm: 2,
+      stillFrames: 5,
+      referenceIntervalMicros: 400000,
+      referenceWeight: 0.2,
+      maxCameraShiftPx: 3,
+      occludedRetryMicros: 900000,
     );
     expect(VisionConfig.fromJson(c.toJson()), c);
     expect(VisionConfig.fromJson(const {}), const VisionConfig());

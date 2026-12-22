@@ -87,6 +87,35 @@ class GrayFrame {
     );
   }
 
+  /// The mean of [frames] (packed, same size, at most 256): less noise than
+  /// a single one. Keeps the timestamp of the last frame.
+  static GrayFrame mean(List<GrayFrame> frames) {
+    final n = frames.length;
+    if (n == 1) return frames.single;
+    final last = frames.last;
+    final sum = Uint16List(last.width * last.height);
+    for (final f in frames) {
+      if (f.width != last.width || f.height != last.height || !f.isPacked) {
+        throw ArgumentError('Frames must be packed and of the same size');
+      }
+      final b = f.bytes;
+      for (var i = 0; i < sum.length; i++) {
+        sum[i] += b[i];
+      }
+    }
+    final out = Uint8List(sum.length);
+    final half = n ~/ 2;
+    for (var i = 0; i < out.length; i++) {
+      out[i] = (sum[i] + half) ~/ n;
+    }
+    return GrayFrame(
+      width: last.width,
+      height: last.height,
+      bytes: out,
+      timestampMicros: last.timestampMicros,
+    );
+  }
+
   /// Shrinks the frame by an integer [factor]: every output pixel is the
   /// mean of a `factor × factor` block (box filter). This also averages out
   /// sensor noise. Rows and columns that do not fill a whole block are

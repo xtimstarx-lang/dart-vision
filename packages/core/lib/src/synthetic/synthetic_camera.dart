@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:dart_vision_core/dart_vision_core.dart';
+import '../board/board_point.dart';
+import '../vision/homography.dart';
+import '../vision/image_point.dart';
 
 /// A SYNTHETIC pinhole camera looking at the board, for tests.
 ///
@@ -43,10 +45,19 @@ class SyntheticCamera {
     );
   }
 
+  /// Image width in pixels.
   final int width;
+
+  /// Image height in pixels.
   final int height;
+
+  /// Focal length in pixels.
   final double focal;
+
+  /// Rows: the camera's x, y and viewing axis in board coordinates.
   late final List<List<double>> rotation;
+
+  /// Board origin in camera coordinates (mm).
   late final List<double> translation;
 
   /// Projects a 3D board point (Z = 0 is the board surface).

@@ -105,6 +105,7 @@ class Confusion {
 class EvaluationReport {
   EvaluationReport._({
     required this.count,
+    required this.missed,
     required this.fieldCorrect,
     required this.segmentCorrect,
     required this.ringCorrect,
@@ -115,8 +116,12 @@ class EvaluationReport {
     required this.p95LatencyMs,
   });
 
-  /// Computes the figures for [samples].
-  factory EvaluationReport.of(List<EvaluationSample> samples) {
+  /// Computes the figures for [samples]. [missed] is the number of further
+  /// darts the detection did not find at all.
+  factory EvaluationReport.of(
+    List<EvaluationSample> samples, {
+    int missed = 0,
+  }) {
     var field = 0;
     var segment = 0;
     var ring = 0;
@@ -148,6 +153,7 @@ class EvaluationReport {
     latencies.sort();
     return EvaluationReport._(
       count: samples.length,
+      missed: missed,
       fieldCorrect: field,
       segmentCorrect: segment,
       ringCorrect: ring,
@@ -168,8 +174,11 @@ class EvaluationReport {
     );
   }
 
-  /// Number of darts.
+  /// Number of darts with a prediction.
   final int count;
+
+  /// Number of darts the detection did not find.
+  final int missed;
 
   /// Darts with exactly the right field.
   final int fieldCorrect;
@@ -197,6 +206,10 @@ class EvaluationReport {
 
   double _share(int n) => count == 0 ? 0 : n / count;
 
+  /// Share of *all* darts, missed ones included, with the right field.
+  double get fieldAccuracyOfAll =>
+      count + missed == 0 ? 0 : fieldCorrect / (count + missed);
+
   /// Share of darts with the right field.
   double get fieldAccuracy => _share(fieldCorrect);
 
@@ -212,6 +225,10 @@ class EvaluationReport {
     final lines = [
       'metric,value',
       'darts,$count',
+      if (missed > 0) ...[
+        'missed_darts,$missed',
+        'field_accuracy_of_all,${n(fieldAccuracyOfAll)}',
+      ],
       'field_accuracy,${n(fieldAccuracy)}',
       'segment_accuracy,${n(segmentAccuracy)}',
       'ring_accuracy,${n(ringAccuracy)}',
