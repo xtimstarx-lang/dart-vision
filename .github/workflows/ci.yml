@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       ios:
-        description: 'Auch iOS kompilieren (macOS-Runner, bei privaten Repos teuer)'
+        description: 'iPhone-App statt der APK bauen (macOS-Runner, bei privaten Repos teuer)'
         type: boolean
         default: false
 
@@ -46,6 +46,7 @@ jobs:
 
   app:
     name: App (Flutter) und Android-APK
+    if: ${{ !inputs.ios }}
     runs-on: ubuntu-latest
     needs: core
     defaults:
@@ -90,7 +91,7 @@ jobs:
           retention-days: 30
 
   ios:
-    name: iOS kompilieren (ohne Signatur)
+    name: iPhone-App (ohne Signatur)
     if: github.event_name == 'workflow_dispatch' && inputs.ios
     runs-on: macos-latest
     needs: core
@@ -105,4 +106,30 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - run: flutter build ios --debug --no-codesign
+      # Release, denn eine Debug-App startet auf dem iPhone nur am Kabel mit Xcode.
+      # Die Kamera-Berechtigung steckt nur dann in permission_handler, wenn das
+      # Paket beim Übersetzen davon weiß; ohne sie meldet iOS immer „verweigert“.
+      - run: flutter build ios --release --no-codesign
+        env:
+          PERMISSION_CAMERA: '1'
+          PERMISSION_HANDLER_INFO_PLIST: ${{ github.workspace }}/app/ios/Runner/Info.plist
+      # Unsigniert: Das iPhone nimmt die Datei erst an, nachdem ein Programm wie
+      # AltStore sie mit einer Apple-ID signiert hat (siehe README.md).
+      - name: IPA packen
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -qry DartVision.ipa Payload
+          ls -l DartVision.ipa
+          plutil -p Payload/Runner.app/Info.plist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DartVision-iPhone
+          path: app/build/ipa/DartVision.ipa
+          retention-days: 30
+      - name: Kamera-Berechtigung prüfen
+        run: |
+          find build/ios ~/Library/Developer/Xcode/DerivedData -name 'AudioVideoPermissionStrategy*.o' -print0 2>/dev/null \
+            | xargs -0 nm > symbols.txt
+          grep -F '[AudioVideoPermissionStrategy permissionStatus:]' symbols.txt
