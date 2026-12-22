@@ -105,6 +105,6 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ SYNTHETISCH: 1441 von 1600 Feldern richtig (90,1 %), kein Pfeil übersehen, 54 % der falschen Felder als unsicher markiert (Startwert 2026, Tabelle in THESIS_NOTES 5.6)
 - ⬜ Am Handy prüfen (Tim): ein Leg mit der Kamera spielen; Ergebnis höchstens 1 s nach dem Einschlag; Sprachausgabe; „Handy bewegt?“ erscheint, wenn man das Handy verschiebt
 - ⬜ Abnahme mit echten Aufnahmen (mindestens 50 gelabelte Würfe): mindestens 80 % richtige Felder; danach Schwellwerte nachstellen
-- ⬜ Kotlin-Teil der Sprachausgabe ist einzeln übersetzt, der Swift-Teil noch nicht (braucht den macOS-Lauf der CI)
+- ✅ Sprachausgabe: Kotlin- und Swift-Teil in der CI übersetzt (2026-12-22); auf einem Gerät noch nicht gehört
 ## M7 KI-Modell ⬜
 ## M8 Feinschliff und Veröffentlichung ⬜
