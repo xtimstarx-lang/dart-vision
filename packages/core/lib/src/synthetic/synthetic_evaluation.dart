@@ -77,6 +77,7 @@ class SyntheticResult {
   const SyntheticResult({
     required this.setup,
     required this.report,
+    required this.samples,
     required this.errorsMm,
     required this.uncertain,
     required this.wrongButSure,
@@ -89,6 +90,9 @@ class SyntheticResult {
 
   /// Accuracy.
   final EvaluationReport report;
+
+  /// Every dart that was found.
+  final List<EvaluationSample> samples;
 
   /// Tip errors in mm, sorted.
   final List<double> errorsMm;
@@ -226,6 +230,7 @@ SyntheticResult evaluateSynthetic(
   return SyntheticResult(
     setup: setup,
     report: EvaluationReport.of(samples, missed: missed),
+    samples: samples,
     errorsMm: errors..sort(),
     uncertain: uncertain,
     wrongButSure: wrongButSure,

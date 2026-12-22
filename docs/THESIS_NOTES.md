@@ -8,7 +8,7 @@ Beim Steeldart müssen die Punkte jeder Aufnahme addiert und vom Rest abgezogen 
 
 ## 2. Stand der Technik
 
-*Offen (M6/M7):* Ein-Kamera-Ansätze (DeepDarts, McNally et al. 2021), Mehrkamera-Systeme, bestehende Handy-Apps.
+*Offen (M7):* Ein-Kamera-Ansätze (DeepDarts, McNally et al. 2021), Mehrkamera-Systeme, bestehende Handy-Apps.
 
 ## 3. Grundlagen
 
@@ -49,6 +49,31 @@ Kalibrierpunkte sind vier Stellen auf der Außenkante des Doppelrings an Segment
 
 Plausibilitätsprüfungen: keine drei Punkte (fast) auf einer Linie (Dreiecksfläche unter 2 % des größten Abstands im Quadrat), Reihenfolge im Uhrzeigersinn (positive Fläche nach der Gaußschen Trapezformel in Bildkoordinaten mit y nach unten), Determinante ≠ 0, und der Rand der Scheibe (r = 170 mm) muss vollständig im Bild und vor der Kamera liegen.
 
+### 3.5 Kameralage und Richtung eines Pfeils im Bild (umgesetzt in M6)
+
+Aus der Homographie allein folgt, wo ein Punkt auf der Scheibe liegt, nicht aber, in welche Richtung ein Pfeil aus der Scheibe ragt. Dafür braucht man die Kameralage. Mit der Brennweite f in Pixeln (aus dem Blickwinkel φ entlang der langen Bildseite b: f = (b/2) / tan(φ/2)) und dem Hauptpunkt in der Bildmitte gilt für die Abbildung Scheibe → Bild G = λ · K · [r₁ r₂ t] mit der Kameramatrix K. Aus den Spalten von K⁻¹G folgen λ (weil |r₁| = 1), die Drehachsen r₁, r₂ (nach Gram-Schmidt senkrecht gemacht), r₃ = r₁ × r₂ mit dem Vorzeichen, bei dem die Kamera vor der Scheibe steht, und die Verschiebung t. Ein Pfeil, der in P steckt und L mm senkrecht herausragt, endet im Bild bei der Projektion von (P, L). Die Richtung d(P) von der Spitze zu diesem Punkt ist die erwartete Pfeilrichtung.
+
+### 3.6 Pfeil im Differenzbild finden (umgesetzt in M6)
+
+Verglichen werden das Ruhebild vor und nach dem Wurf (je der Mittelwert aus 4 ruhigen Bildern, das halbiert das Rauschen):
+
+1. **Glätten und Helligkeit angleichen.** 3×3-Mittelwert; danach Geradenanpassung Referenz ≈ g · aktuell + o über die unveränderten Pixel, Ausreißer werden weggelassen.
+2. **Differenz mit Kantentoleranz.** Zittert die Scheibe nach dem Einschlag um Bruchteile eines Pixels, ändern sich alle Kanten. Deshalb steigt die Schwelle an Kanten um Helligkeitssprung pro Pixel × 0,6 px.
+3. **Zwei Schwellen (Hysterese).** Die niedrige kommt aus dem Rauschen (5σ, σ aus dem MAD, mindestens 7 Graustufen), die hohe aus dem Verfahren von Otsu, das die Trennung zweier Häufungen im Histogramm maximiert. Eine Fläche zählt, wenn sie die niedrige überschreitet und einen Kern über der hohen enthält. So bleibt die dünne, kontrastarme Stahlspitze erhalten, ohne dass Rauschen durchkommt.
+4. **Morphologie und zusammenhängende Flächen.** Öffnen gegen Einzelpixel, Schließen gegen kleine Lücken.
+5. **Modellanpassung.** Gesucht ist ein Pfeil, der in T beginnt und nahe d(T) verläuft, wahlweise mit einem Schatten ab demselben T. Bewertung: erklärte Linienlänge minus fehlende Stücke minus feste Kosten für den Schatten. Jedes geänderte Pixel zählt mit 1 ÷ örtlicher Breite, damit die dünne Spitze so viel wiegt wie ein gleich langes Stück Flight.
+6. **Feinbestimmung der Spitze.** Gewichtete Ausgleichsgerade durch Spitze und Barrel. Ohne Schatten liegt die Spitze dort, wo die Differenz entlang der Achse auf die Hälfte gefallen ist; mit Schatten im Schnittpunkt von Pfeilachse und Schattenlinie.
+7. **Verdeckte Spitze.** Ist die Scheibe vor dem sichtbaren Ende genauso hell wie die Spitze, kann die Spitze weiter reichen, als man sieht. Dann wird die Mitte des möglichen Bereichs genommen (höchstens 12 mm) und die Unsicherheit erhöht.
+8. **Konfidenz.** Mit dem Abstand a zum nächsten Draht und der Unsicherheit σ der Spitze ist die Wahrscheinlichkeit für die richtige Seite ½ · (1 + erf(a / (σ√2))), mal Abschlägen für unpassende Form und Lücken.
+
+Warum nicht einfach das äußerste Pixel? Siehe DECISIONS.md („Pfeilspitze über ein Modell“): Bei einer Lampe über der Scheibe zeigt der Schatten genau in die Gegenrichtung des Pfeils.
+
+Grenze des Verfahrens: In einem Graubild ist eine Spitze, die genauso hell ist wie das Feld dahinter, unsichtbar. Das betrifft graue Spitzen auf roten und grünen Ringen und schwarze Pfeile auf schwarzen Feldern.
+
+### 3.7 Ablauf einer Aufnahme als Zustandsautomat (umgesetzt in M6)
+
+Zustände: leere Scheibe lernen → warten → Bewegung → (Scheibe verdeckt) → Aufnahme fertig → Pfeile werden gezogen → warten. Nach jeder Bewegung, die 400 ms zur Ruhe gekommen ist, wird verglichen: erst mit der leeren Scheibe (wieder leer: Pfeile gezogen), dann mit dem letzten Ruhebild (neue Pfeile, verlorene Pfeile, unklar, nichts, zu groß). Beide Referenzen folgen in Ruhe langsam dem Licht (alle 0,5 s mit Gewicht 0,1). Der Automat fragt nur eine Schnittstelle, deshalb lässt er sich ohne Bilder testen. Das Spiel und die Eingabe von Hand bleiben die Wahrheit: Rückgängig, Korrekturen und „Aufnahme beenden“ werden an den Automaten gemeldet.
+
 ## 4. Systemarchitektur
 
 Zwei Teile: ein reines Dart-Paket (`packages/core`) ohne Abhängigkeit zu Flutter oder zur Kamera, und die Flutter-App (`app/`) als dünne Schicht für Kamera, Oberfläche und Speicherung. Dadurch lassen sich alle Algorithmen ohne Handy mit aufgezeichneten Daten testen.
@@ -83,6 +108,53 @@ Beim Labeln tippt man die Spitze jedes neuen Pfeils auf dem Nachher-Bild an; ges
 
 Der Export ist eine ZIP-Datei mit Metadaten (App-Version, Gerätemodell, Bildgröße, Bildwinkel, Kalibrierung, Schwellwerte), einer Zeile pro Dart in `throws.jsonl`, den Bildern und den Bildfolgen. Er verlässt das Handy nur über den Teilen-Dialog nach einem Hinweis, dass die Bilder auch den Raum zeigen können. Ein Python-Skript wandelt ihn in einen YOLO-Datensatz um (Klassen: vier Kalibrierpunkte und Pfeilspitze); geteilt wird nach Sitzungen, damit fast gleiche Bilder nicht zugleich im Training und im Test landen.
 
+### 5.6 Wurferkennung und synthetische Ergebnisse (M6)
+
+Weil es noch keine echten Aufnahmen gibt, entstehen die Testbilder im Rechner: Ein Generator zeichnet die Scheibe über das Kameramodell, dazu Pfeile mit Spitze, Barrel, Schaft und Flight, Schatten einer Lampe, Rauschen und Helligkeitsänderungen. Die wahre Spitze ist dadurch bekannt.
+
+SYNTHETISCH (`dart run bin/eval_synthetic.dart 100 2026`, Bilder 1280×720, je 100 zufällige Würfe, gleichmäßig über die Scheibe verteilt, 0 bis 2 Pfeile stecken schon, Neigung bis 12°, helle, mittlere und schwarze Pfeile, Rauschen σ = 3 Graustufen):
+
+| Kamera (Abstand, Winkel, Lage), Licht | Felder richtig | Fehler Median | Fehler 95 % | unsicher markiert | falsch und nicht markiert |
+|---|---|---|---|---|---|
+| 70 cm, 45°, unten, ohne Schatten | 91 von 100 | 0,41 mm | 3,28 mm | 10 | 5 |
+| 70 cm, 45°, unten, Lampe oben | 94 von 100 | 0,56 mm | 2,64 mm | 12 | 2 |
+| 70 cm, 45°, unten, Lampe seitlich | 97 von 100 | 0,44 mm | 2,51 mm | 12 | 1 |
+| 70 cm, 45°, unten, Schatten gegenüber | 84 von 100 | 1,30 mm | 10,22 mm | 20 | 6 |
+| 60 cm, 40°, unten seitlich, ohne Schatten | 88 von 100 | 0,27 mm | 2,85 mm | 13 | 4 |
+| 60 cm, 40°, unten seitlich, Lampe oben | 87 von 100 | 1,56 mm | 12,03 mm | 16 | 5 |
+| 60 cm, 40°, unten seitlich, Lampe seitlich | 97 von 100 | 0,61 mm | 1,95 mm | 16 | 0 |
+| 60 cm, 40°, unten seitlich, Schatten gegenüber | 88 von 100 | 1,03 mm | 10,75 mm | 23 | 4 |
+| 80 cm, 55°, seitlich, ohne Schatten | 87 von 100 | 0,47 mm | 3,88 mm | 8 | 10 |
+| 80 cm, 55°, seitlich, Lampe oben | 99 von 100 | 0,51 mm | 2,17 mm | 13 | 1 |
+| 80 cm, 55°, seitlich, Lampe seitlich | 77 von 100 | 2,84 mm | 37,05 mm | 24 | 7 |
+| 80 cm, 55°, seitlich, Schatten gegenüber | 94 von 100 | 0,51 mm | 2,07 mm | 11 | 3 |
+| 65 cm, 30°, unten, ohne Schatten | 86 von 100 | 0,42 mm | 12,16 mm | 12 | 9 |
+| 65 cm, 30°, unten, Lampe oben | 90 von 100 | 0,70 mm | 9,35 mm | 15 | 5 |
+| 65 cm, 30°, unten, Lampe seitlich | 97 von 100 | 0,48 mm | 2,11 mm | 12 | 2 |
+| 65 cm, 30°, unten, Schatten gegenüber | 85 von 100 | 1,17 mm | 12,15 mm | 17 | 9 |
+
+Zusammen 1441 von 1600 Feldern richtig (90,1 %). Kein Pfeil wurde ganz übersehen, 7-mal wurde einer zu viel gemeldet. Als unsicher markiert wurden 234 Darts (14,6 %), darunter 86 der 159 falschen Felder (54 %). Der Startwert 2026 wurde nicht zum Einstellen der Schwellwerte benutzt; mit dem dafür benutzten Startwert 5 waren es 97,2 % (622 von 640). Der Unterschied zeigt, wie sehr man sich mit den eigenen Einstelldaten täuschen kann.
+
+Ist die Konfidenz ehrlich? Vergleich von angegebener und tatsächlicher Trefferquote auf denselben 1600 Würfen:
+
+| Konfidenz | Darts | im Mittel angegeben | tatsächlich richtig |
+|---|---|---|---|
+| unter 50 % | 13 | 44,7 % | 46,2 % |
+| 50–60 % | 109 | 54,8 % | 57,8 % |
+| 60–70 % | 112 | 64,7 % | 70,5 % |
+| 70–80 % | 114 | 74,8 % | 82,5 % |
+| 80–90 % | 129 | 85,1 % | 84,5 % |
+| 90–95 % | 119 | 92,7 % | 93,3 % |
+| ab 95 % | 1004 | 99,4 % | 97,5 % |
+
+Woher die Fehler kommen: In einem Vorlauf mit anderen Startwerten (11 und 12, 1920 Würfe) lag die gefundene Spitze bei 145 von 193 falschen Feldern weniger als 2 mm neben einem Draht. Der Rest sind vor allem Spitzen, die so hell sind wie das Feld dahinter, und Schatten, die im Bild fast auf dem Pfeil liegen (deutlich am schlechtesten: Kamera seitlich mit Lampe von der Seite, 77 von 100).
+
+Diese Zahlen sagen, was das Verfahren unter bekannten Bedingungen kann. Echte Bilder haben Unschärfe, Spiegelungen, abgenutzte Scheiben, Kalibrierfehler und andere Pfeile; hier war die Kalibrierung exakt. Sie ersetzen die Messung mit echten Aufnahmen nicht.
+
+Rechenzeit auf dem Cloud-Rechner (kein Handy; `benchmark/detection_benchmark.dart`, Ausschnitt 765×673 Pixel): Differenzbild 53 ms, ganzer Vergleich mit Schatten 84 ms, Prüfung der Kameralage 2,2 ms. Dazu kommen 400 ms Wartezeit, bis das Bild als ruhig gilt.
+
+Im Spiel erscheinen erkannte Darts wie getippte. Jeder speichert Vorhersage, Konfidenz, Punkt in mm und Latenz; nach einer Korrektur steht damit fest, ob die Erkennung richtig lag. Ein App-Test spielt mit künstlichen Kamerabildern ganze Aufnahmen durch die echte Oberfläche: drei Darts, Abpraller, vergessener Pfeil, Bust, vorzeitiges Ziehen mit Rückgängig, angestoßenes Handy, App im Hintergrund.
+
 ## 6. Evaluation
 
 Kennzahlen (umgesetzt in M5, `evaluation.dart`), jeweils über alle Darts mit Vorhersage und Wahrheit (Label oder Feld nach Korrektur im Spiel):
@@ -94,7 +166,7 @@ Kennzahlen (umgesetzt in M5, `evaluation.dart`), jeweils über alle Darts mit Vo
 - Mittlerer Fehler in mm: Abstand zwischen vorhergesagter und gelabelter Spitze auf der Scheibe (beide mit H abgebildet), nur für Darts mit beiden Spitzen.
 - Latenz: Zeit vom Ende der Bewegung bis zum Ergebnis, Mittel und 95-%-Quantil.
 
-Messprotokoll: [EVALUATION.md](EVALUATION.md). Echte Messwerte folgen ab M6; bisher gibt es nur synthetische Testergebnisse (Kapitel 5).
+Messprotokoll: [EVALUATION.md](EVALUATION.md). Echte Messwerte entstehen mit Tims Aufnahmen; bisher gibt es nur synthetische Testergebnisse (Kapitel 5).
 
 ## 7. Diskussion und Ausblick
 

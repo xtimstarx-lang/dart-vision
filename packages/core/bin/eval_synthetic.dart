@@ -1,6 +1,7 @@
 // Measures the classic dart detection on SYNTHETIC pictures: random darts
 // in front of four cameras with four kinds of light each. One CSV line per
-// combination on stdout.
+// combination on stdout, a summary and how honest the confidence is on
+// stderr.
 //
 //   dart run bin/eval_synthetic.dart [throws per combination] [seed]
 //       [config.json]
@@ -32,6 +33,7 @@ void main(List<String> args) {
   stdout.writeln(SyntheticResult.csvHeader);
   var correct = 0;
   var total = 0;
+  final samples = <EvaluationSample>[];
   for (final setup in SyntheticSetup.all) {
     final r = evaluateSynthetic(
       setup,
@@ -42,9 +44,18 @@ void main(List<String> args) {
     stdout.writeln(r.toCsv());
     correct += r.report.fieldCorrect;
     total += r.report.count + r.report.missed;
+    samples.addAll(r.samples);
   }
   stderr.writeln(
     'SYNTHETISCH: $correct von $total Feldern richtig '
     '(${(100 * correct / total).toStringAsFixed(1)} %)',
   );
+  String percent(double v) => '${(100 * v).toStringAsFixed(1)} %';
+  stderr.writeln('Konfidenz: angegeben / tatsächlich richtig');
+  for (final b in confidenceBins(samples)) {
+    stderr.writeln(
+      '  ${b.from}–${b.to}: ${percent(b.meanConfidence)} / '
+      '${percent(b.accuracy)} (${b.correct} von ${b.count})',
+    );
+  }
 }

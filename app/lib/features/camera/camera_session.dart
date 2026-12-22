@@ -5,6 +5,7 @@ import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/settings_store.dart';
 import '../../platform/camera_service.dart';
 import '../../platform/frame_processor.dart';
 import '../../platform/plugin_camera_service.dart';
@@ -94,6 +95,8 @@ class CameraSession extends Notifier<CameraSessionState> {
   Calibration? _calibration;
   bool _exposureLocked = false;
   bool _keepSequence = false;
+  bool _detecting = false;
+  bool _keepSnapshots = false;
   final StreamController<PipelineResult> _resultsOut =
       StreamController.broadcast(sync: true);
 
@@ -104,6 +107,11 @@ class CameraSession extends Notifier<CameraSessionState> {
     final lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     _calibration = ref.read(calibrationProvider);
     ref.listen(calibrationProvider, (_, next) => _applyCalibration(next));
+    _config = ref.read(settingsProvider).vision;
+    ref.listen(settingsProvider.select((s) => s.vision), (_, next) {
+      _config = next;
+      _processor?.updateConfig(next);
+    });
     ref.onDispose(() {
       lifecycle.dispose();
       unawaited(_resultsOut.close());
@@ -170,10 +178,38 @@ class CameraSession extends Notifier<CameraSessionState> {
   Future<List<GrayFrame>> takeSequence() async =>
       await _processor?.takeSequence() ?? const [];
 
-  /// Changes the vision thresholds (debug screen).
-  void updateConfig(VisionConfig config) {
-    _config = config;
-    _processor?.updateConfig(config);
+  /// Whether the frames are searched for darts.
+  bool get isDetecting => _detecting;
+
+  /// Starts looking for darts; the board must be empty. Needs a
+  /// calibration. Keeps running while the camera pauses (app in the
+  /// background) and ends with [stopDetection], a new calibration or the
+  /// last user of the camera.
+  void startDetection() {
+    final c = _calibration;
+    if (c == null) throw StateError('Nicht kalibriert');
+    _detecting = true;
+    _processor?.control(StartDetection(c));
+    appLog.info('detection', 'Wurferkennung gestartet');
+  }
+
+  /// Stops looking for darts.
+  void stopDetection() {
+    if (!_detecting) return;
+    _detecting = false;
+    _processor?.control(const StopDetection());
+    appLog.info('detection', 'Wurferkennung beendet');
+  }
+
+  /// Passes an order to the running dart detection.
+  void controlDetection(DetectionCommand command) {
+    if (_detecting) _processor?.control(command);
+  }
+
+  /// Attaches the pictures of every comparison to the results (debug view).
+  void setKeepSnapshots(bool keep) {
+    _keepSnapshots = keep;
+    _processor?.control(KeepSnapshots(keep));
   }
 
   /// A screen wants the camera.
@@ -188,6 +224,7 @@ class CameraSession extends Notifier<CameraSessionState> {
   Future<void> stop() async {
     if (_users == 0) return;
     if (--_users > 0) return;
+    _detecting = false;
     await _release();
     if (ref.mounted && _users == 0) {
       state = const CameraSessionState(CameraStatus.idle);
@@ -233,25 +270,34 @@ class CameraSession extends Notifier<CameraSessionState> {
     if (_users == 0) return;
     state = const CameraSessionState(CameraStatus.starting);
     CameraHandle? handle;
-    FrameProcessor? processor;
+    // Still there after a pause: it knows the empty board and the darts.
+    final kept = _processor;
+    FrameProcessor? processor = kept;
     try {
       handle = await _service.open();
-      processor = await ref.read(frameProcessorFactoryProvider)(_config);
+      processor ??= await ref.read(frameProcessorFactoryProvider)(_config);
       if (!ref.mounted || gen != _generation || _users == 0) {
         await handle.close();
-        await processor.dispose();
+        if (kept == null) await processor.dispose();
         return;
       }
       _handle = handle;
       _processor = processor;
       stats.reset();
-      _results = processor.results.listen((r) {
-        stats.addResult(r);
-        _resultsOut.add(r);
-      });
-      processor
-        ..updateRegion(_regionOf(_calibration))
-        ..setKeepSequence(_keepSequence);
+      if (kept == null) {
+        _results = processor.results.listen((r) {
+          stats.addResult(r);
+          _resultsOut.add(r);
+        });
+        final c = _calibration;
+        processor
+          ..updateRegion(_regionOf(c))
+          ..setKeepSequence(_keepSequence)
+          ..control(KeepSnapshots(_keepSnapshots));
+        if (_detecting && c != null) processor.control(StartDetection(c));
+      } else {
+        processor.control(const ResumePipeline());
+      }
       handle.startFrames(_onFrame);
       if (_calibration != null) unawaited(_setLocked(handle, true));
       final i = handle.info;
@@ -263,14 +309,14 @@ class CameraSession extends Notifier<CameraSessionState> {
       state = CameraSessionState(CameraStatus.running, handle: handle);
     } on CameraAccessDeniedException catch (e) {
       await handle?.close();
-      await processor?.dispose();
+      if (kept == null) await processor?.dispose();
       appLog.warning('camera', 'Zugriff verweigert', e);
       if (ref.mounted && gen == _generation) {
         state = const CameraSessionState(CameraStatus.needsPermission);
       }
     } on Object catch (e) {
       await handle?.close();
-      await processor?.dispose();
+      if (kept == null) await processor?.dispose();
       appLog.error('camera', 'Kamera ließ sich nicht öffnen', e);
       if (ref.mounted && gen == _generation) {
         state = CameraSessionState(CameraStatus.error, error: e);
@@ -279,8 +325,14 @@ class CameraSession extends Notifier<CameraSessionState> {
   }
 
   void _onFrame(CameraFrame frame) {
-    _frameWidth = frame.width;
-    _frameHeight = frame.height;
+    if (frame.width != _frameWidth || frame.height != _frameHeight) {
+      _frameWidth = frame.width;
+      _frameHeight = frame.height;
+      // Screens draw over the picture as soon as [displayRotation] is known.
+      if (state.status == CameraStatus.running) {
+        state = CameraSessionState(CameraStatus.running, handle: _handle);
+      }
+    }
     final capture = _capture;
     if (capture != null) {
       _capture = null;
@@ -336,6 +388,8 @@ class CameraSession extends Notifier<CameraSessionState> {
 
   void _applyCalibration(Calibration? c) {
     _calibration = c;
+    // The reference pictures belong to the old calibration.
+    stopDetection();
     _processor?.updateRegion(_regionOf(c));
     final handle = _handle;
     if (handle != null) unawaited(_setLocked(handle, c != null));
@@ -356,12 +410,12 @@ class CameraSession extends Notifier<CameraSessionState> {
     }
   }
 
-  Future<void> _release() async {
+  /// Closes the camera. With [pause] the processor stays, so that a
+  /// running detection does not forget which darts are in the board.
+  Future<void> _release({bool pause = false}) async {
     _generation++;
     final handle = _handle;
-    final processor = _processor;
     _handle = null;
-    _processor = null;
     _frameWidth = null;
     _frameHeight = null;
     _exposureLocked = false;
@@ -371,6 +425,9 @@ class CameraSession extends Notifier<CameraSessionState> {
     final colorCapture = _colorCapture;
     _colorCapture = null;
     colorCapture?.completeError(StateError('Kamera wurde geschlossen'));
+    if (pause) return handle?.close();
+    final processor = _processor;
+    _processor = null;
     // Not awaited: cancelling may complete late and must not delay the
     // release of the camera.
     unawaited(_results?.cancel());
@@ -390,7 +447,7 @@ class CameraSession extends Notifier<CameraSessionState> {
             status == CameraStatus.checking) {
           state = const CameraSessionState(CameraStatus.paused);
           appLog.info('camera', 'App im Hintergrund, Kamera freigegeben');
-          unawaited(_release());
+          unawaited(_release(pause: _detecting));
         }
       case AppLifecycleState.resumed:
         final status = state.status;

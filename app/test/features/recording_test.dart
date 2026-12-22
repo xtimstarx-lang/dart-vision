@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dart_vision_core/dart_vision_core.dart';
+import 'package:dart_vision_core/synthetic.dart';
 import 'package:dartvision_app/app_info.dart';
 import 'package:dartvision_app/data/match_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,15 +57,20 @@ Capture fixtureCapture(int id, {CaptureLabel? label, List<Prediction>? p}) =>
     );
 
 class RecRig {
-  RecRig(this.tester);
+  RecRig(this.tester, {Calibration? calibration})
+    : calibration = calibration ?? testCalibration();
 
   final WidgetTester tester;
+  final Calibration calibration;
   final camera = FakeCameraService();
-  final calibrations = MemoryCalibrationStore(testCalibration().toJson());
+  late final calibrations = MemoryCalibrationStore(calibration.toJson());
   final recordings = MemoryRecordingStore();
   final share = FakeShareService();
   final matches = MemoryMatchRepository();
   int _t = 0;
+
+  /// The part of the frame that the label screen shows.
+  CropRect crop = CropRect.aroundBoard(testCalibration());
 
   Future<void> openApp() async {
     usePhoneSize(tester);
@@ -86,18 +92,19 @@ class RecRig {
   }
 
   /// Home → setup assistant with the last calibration → recording.
-  Future<void> openRecording() async {
+  Future<void> openRecording({Future<void> Function()? film}) async {
+    film ??= () => frames(5);
     await openApp();
     await tester.tap(find.byKey(const Key('homeCamera')));
     await settle(tester);
-    await frames(5);
+    await film();
     await scrollTo(tester, find.byKey(const Key('useLastCalibration')));
     await tester.tap(find.byKey(const Key('useLastCalibration')));
     await settle(tester);
     await scrollTo(tester, find.byKey(const Key('toRecording')));
     await tester.tap(find.byKey(const Key('toRecording')));
     await settle(tester);
-    await frames(2);
+    await film();
   }
 
   /// Home → recordings → the session tile.
@@ -110,8 +117,8 @@ class RecRig {
 
   /// Screen position of a frame pixel on the label picture (the crop is
   /// turned a quarter turn clockwise, like the camera picture).
-  Offset onLabel(ImagePoint p, {CropRect? crop}) {
-    final c = crop ?? CropRect.aroundBoard(testCalibration());
+  Offset onLabel(ImagePoint p) {
+    final c = crop;
     final picture = find.byKey(const Key('labelImage'));
     final topLeft = tester.getTopLeft(picture);
     final size = tester.getSize(picture);
@@ -171,7 +178,11 @@ void main() {
         'sequences/000001/sequence.json',
       ]),
     );
-    final crop = CropRect.aroundBoard(testCalibration());
+    final stored = (await rig.recordings.load(id))!;
+    // The picture shows the board and the space in front of it, where the
+    // darts reach.
+    final crop = rig.crop = stored.captures.first.crop;
+    expect(crop.union(CropRect.aroundBoard(testCalibration())), crop);
     final jpeg = img.decodeJpg(files['frames/000001_after.jpg']!)!;
     expect((jpeg.width, jpeg.height), (crop.width, crop.height));
     // The colour planes made it into the picture: U above, V below 128
@@ -179,7 +190,6 @@ void main() {
     final px = jpeg.getPixel(10, 10);
     expect(px.b, greaterThan(px.r + 20));
 
-    final stored = (await rig.recordings.load(id))!;
     expect(stored.meta.deviceModel, 'Testgerät');
     expect(stored.meta.appVersion, appVersion);
     expect(stored.meta.displayQuarterTurns, 1);
@@ -280,6 +290,35 @@ void main() {
     expect(rig.recordings.sessions, isEmpty);
     expect(rig.recordings.files, isEmpty);
     expect(find.text('Kamera einrichten'), findsOneWidget);
+  });
+
+  testWidgets('a recorded throw knows what the detection says', (tester) async {
+    // SYNTHETIC pictures of a board with real size.
+    final play = SyntheticPlay(SyntheticBoard(SyntheticCamera.placed()));
+    final rig = RecRig(tester, calibration: play.board.calibration);
+    Future<void> film(Iterable<GrayFrame> frames) async {
+      frames.forEach(rig.camera.handle.emit);
+      await settle(tester);
+    }
+
+    await rig.openRecording(film: () => film(play.quiet(0.3)));
+    await tapKey(tester, 'recordingStart');
+    await film(play.quiet(0.5));
+    await film([
+      ...play.throwDart(SyntheticDart(BoardPoint.polar(103, 1))),
+      ...play.quiet(0.8),
+    ]);
+    await film(play.quiet(0.2));
+    expect(textOf(tester, 'recordingCount'), '1 Aufnahme');
+
+    final id = rig.recordings.sessions.keys.single;
+    final stored = (await rig.recordings.load(id))!;
+    expect(stored.meta.hFovDegrees, const VisionConfig().hFovDegrees);
+    final p = stored.captures.single.predictions.single;
+    expect(p.field.label, 'T20');
+    expect(p.method, 'classic');
+    // Waiting for the still picture is part of the time.
+    expect(p.latencyMs, greaterThan(300));
   });
 
   testWidgets('recording needs a calibration and leads to the setup', (

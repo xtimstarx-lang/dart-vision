@@ -143,6 +143,7 @@ void main() {
       referenceWeight: 0.2,
       maxCameraShiftPx: 3,
       occludedRetryMicros: 900000,
+      occludedMovedMicros: 7000000,
     );
     expect(VisionConfig.fromJson(c.toJson()), c);
     expect(VisionConfig.fromJson(const {}), const VisionConfig());

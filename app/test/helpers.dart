@@ -6,6 +6,7 @@ import 'package:dartvision_app/app.dart';
 import 'package:dartvision_app/data/calibration_store.dart';
 import 'package:dartvision_app/data/match_repository.dart';
 import 'package:dartvision_app/data/recording_store.dart';
+import 'package:dartvision_app/data/settings_store.dart';
 import 'package:dartvision_app/features/camera/camera_session.dart';
 import 'package:dartvision_app/platform/background.dart';
 import 'package:dartvision_app/platform/device_model.dart';
@@ -13,6 +14,7 @@ import 'package:dartvision_app/platform/frame_processor.dart';
 import 'package:dartvision_app/platform/orientation_lock.dart';
 import 'package:dartvision_app/platform/screen_wake.dart';
 import 'package:dartvision_app/platform/share_service.dart';
+import 'package:dartvision_app/platform/speech_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +62,34 @@ class MemoryCalibrationStore extends CalibrationStore {
     saves++;
     json = jsonDecode(jsonEncode(c.toJson())) as Map<String, Object?>;
   }
+}
+
+/// Keeps the settings in memory, as JSON like the real store.
+class MemorySettingsStore extends SettingsStore {
+  MemorySettingsStore() : super(File('unused'));
+
+  Map<String, Object?>? json;
+
+  @override
+  Future<void> save(AppSettings s) async =>
+      json = jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>;
+}
+
+/// Records what the app says.
+class FakeSpeechService implements SpeechService {
+  final List<String> said = [];
+
+  /// Whether the "phone" can speak German.
+  bool works = true;
+
+  @override
+  Future<bool> speak(String text) async {
+    if (works) said.add(text);
+    return works;
+  }
+
+  @override
+  Future<void> stop() async {}
 }
 
 /// Keeps recording sessions and their files in memory; sessions go through
@@ -139,7 +169,8 @@ class RecordingOrientation {
 }
 
 /// The app wired to [repo] and, optionally, a fake [camera], a calibration
-/// store, a recording store, a share recorder and an orientation recorder.
+/// store, a recording store, a share recorder, an orientation recorder, a
+/// speech recorder and [settings] (saved to [settingsStore]).
 /// Frames are processed synchronously, background work runs inline, the
 /// phone model is "Testgerät" and the screen wake lock does nothing.
 Widget testApp(
@@ -150,6 +181,9 @@ Widget testApp(
   ShareService? share,
   RecordingOrientation? orientation,
   List<InlineFrameProcessor>? processors,
+  SpeechService? speech,
+  AppSettings settings = const AppSettings(),
+  SettingsStore? settingsStore,
 }) => ProviderScope(
   overrides: [
     matchRepositoryProvider.overrideWithValue(repo),
@@ -160,6 +194,11 @@ Widget testApp(
       recordings ?? MemoryRecordingStore(),
     ),
     shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+    speechServiceProvider.overrideWithValue(speech ?? FakeSpeechService()),
+    settingsStoreProvider.overrideWithValue(
+      settingsStore ?? MemorySettingsStore(),
+    ),
+    initialSettingsProvider.overrideWithValue(settings),
     deviceModelProvider.overrideWithValue(() async => 'Testgerät'),
     backgroundProvider.overrideWithValue(<R>(job) async => job()),
     cameraServiceProvider.overrideWithValue(camera ?? FakeCameraService()),
@@ -199,20 +238,30 @@ Future<void> tapText(WidgetTester tester, String text) =>
 /// Taps [finder], scrolling the page first if the widget is off-screen
 /// (lists only build what is near the visible area).
 Future<void> tapFinder(WidgetTester tester, Finder finder) async {
+  await _show(tester, finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the page until the widget with [key] is visible.
+Future<void> showKey(WidgetTester tester, String key) =>
+    _show(tester, find.byKey(Key(key)));
+
+Future<void> _show(WidgetTester tester, Finder finder) async {
+  final list = find
+      .byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      )
+      .last;
   if (finder.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(
-      finder,
-      200,
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .last,
-    );
+    // It may be above: look from the top.
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+  }
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, 200, scrollable: list);
   }
   await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
-  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 

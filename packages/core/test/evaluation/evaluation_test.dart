@@ -153,4 +153,27 @@ void main() {
     expect(back.prediction!.field, f('S1'));
     expect(back.field, f('S20'));
   });
+
+  test('confidence bins compare the promise with the result', () {
+    EvaluationSample sample(double? confidence, {bool right = true}) =>
+        EvaluationSample(
+          predicted: DartField.singleOf(1),
+          actual: DartField.singleOf(right ? 1 : 20),
+          method: 'classic',
+          confidence: confidence,
+        );
+    final bins = confidenceBins([
+      sample(0.6),
+      sample(0.68, right: false),
+      sample(0.95),
+      sample(1),
+      sample(null),
+    ]);
+    expect(bins.map((b) => (b.from, b.to, b.count, b.correct)), [
+      (0.6, 0.7, 2, 1),
+      (0.95, 1.0, 2, 2),
+    ]);
+    expect(bins.first.meanConfidence, closeTo(0.64, 1e-9));
+    expect(bins.first.accuracy, 0.5);
+  });
 }

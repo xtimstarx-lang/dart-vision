@@ -166,6 +166,36 @@ void main() {
     }
   });
 
+  test('notices during a turn that the phone was knocked', () {
+    final board = SyntheticBoard(SyntheticCamera.placed(), noiseSigma: 1);
+    final calibration = board.calibration.withAnchors(board.render());
+    for (final (shift, pixels) in [
+      ((4.0, 3.0), closeTo(5, 0.4)),
+      // Too far to find the anchors again: reported after a while.
+      ((60.0, 25.0), isNull),
+    ]) {
+      final p = VisionPipeline()..startDetection(calibration);
+      final events = <TurnEvent>[];
+      var t = 0;
+      void film(int frames, {(double, double) shift = (0, 0)}) {
+        for (var i = 0; i < frames; i++) {
+          final f = board.render(
+            darts: [if (t > 1000000) t20],
+            shift: shift,
+            timestampMicros: t += 66667,
+          );
+          events.addAll(p.process(f).events);
+        }
+      }
+
+      film(30);
+      expect(events.whereType<DartsFound>(), hasLength(1));
+      expect(events.whereType<CameraMoved>(), isEmpty);
+      film(150, shift: shift);
+      expect(events.whereType<CameraMoved>().single.pixels, pixels);
+    }
+  });
+
   test(
     'a new field of view learns the board again; other sizes are skipped',
     () {

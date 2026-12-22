@@ -22,13 +22,14 @@ class VisionConfig {
     this.minDartSupport = 0.6,
     this.maxTiltDegrees = 35,
     this.minElongation = 2,
-    this.minConfidence = 0.6,
+    this.minConfidence = 0.7,
     this.tipSigmaMm = 1.5,
     this.stillFrames = 4,
     this.referenceIntervalMicros = 500000,
     this.referenceWeight = 0.1,
     this.maxCameraShiftPx = 2,
     this.occludedRetryMicros = 1000000,
+    this.occludedMovedMicros = 8000000,
   });
 
   /// Restores a configuration from [toJson]; missing keys keep defaults.
@@ -81,6 +82,9 @@ class VisionConfig {
       occludedRetryMicros:
           (json['occludedRetryMicros'] as num?)?.toInt() ??
           d.occludedRetryMicros,
+      occludedMovedMicros:
+          (json['occludedMovedMicros'] as num?)?.toInt() ??
+          d.occludedMovedMicros,
     );
   }
 
@@ -174,6 +178,10 @@ class VisionConfig {
   /// While someone stands in front of the board, look again this often.
   final int occludedRetryMicros;
 
+  /// If the picture stays very different this long, the phone was probably
+  /// moved.
+  final int occludedMovedMicros;
+
   /// A copy with the given values replaced.
   VisionConfig copyWith({
     int? motionWidth,
@@ -200,6 +208,7 @@ class VisionConfig {
     double? referenceWeight,
     double? maxCameraShiftPx,
     int? occludedRetryMicros,
+    int? occludedMovedMicros,
   }) => VisionConfig(
     motionWidth: motionWidth ?? this.motionWidth,
     minDiffThreshold: minDiffThreshold ?? this.minDiffThreshold,
@@ -226,6 +235,7 @@ class VisionConfig {
     referenceWeight: referenceWeight ?? this.referenceWeight,
     maxCameraShiftPx: maxCameraShiftPx ?? this.maxCameraShiftPx,
     occludedRetryMicros: occludedRetryMicros ?? this.occludedRetryMicros,
+    occludedMovedMicros: occludedMovedMicros ?? this.occludedMovedMicros,
   );
 
   /// JSON representation (stored with recordings and settings).
@@ -254,6 +264,7 @@ class VisionConfig {
     'referenceWeight': referenceWeight,
     'maxCameraShiftPx': maxCameraShiftPx,
     'occludedRetryMicros': occludedRetryMicros,
+    'occludedMovedMicros': occludedMovedMicros,
   };
 
   @override
@@ -282,7 +293,8 @@ class VisionConfig {
       other.referenceIntervalMicros == referenceIntervalMicros &&
       other.referenceWeight == referenceWeight &&
       other.maxCameraShiftPx == maxCameraShiftPx &&
-      other.occludedRetryMicros == occludedRetryMicros;
+      other.occludedRetryMicros == occludedRetryMicros &&
+      other.occludedMovedMicros == occludedMovedMicros;
 
   @override
   int get hashCode => Object.hashAll([
@@ -310,5 +322,6 @@ class VisionConfig {
     referenceWeight,
     maxCameraShiftPx,
     occludedRetryMicros,
+    occludedMovedMicros,
   ]);
 }

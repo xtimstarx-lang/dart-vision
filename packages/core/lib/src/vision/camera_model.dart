@@ -28,15 +28,17 @@ class CameraModel {
   });
 
   /// Recovers the pose from [boardToImage] (G) for images of
-  /// [width] × [height] pixels taken with a horizontal field of view of
-  /// [hFovDegrees].
+  /// [width] × [height] pixels. [hFovDegrees] is the field of view along
+  /// the longer side: "horizontal" with the phone held in landscape, also
+  /// when the frames arrive in portrait (iOS).
   factory CameraModel.fromHomography(
     Homography boardToImage, {
     required int width,
     required int height,
     double hFovDegrees = defaultHFovDegrees,
   }) {
-    final f = (width / 2) / math.tan(hFovDegrees * math.pi / 360);
+    final f =
+        (math.max(width, height) / 2) / math.tan(hFovDegrees * math.pi / 360);
     final g = boardToImage.m;
     // K⁻¹ · (u, v, w) = ((u − cx·w) / f, (v − cy·w) / f, w)
     List<double> unproject(int col) {

@@ -20,6 +20,7 @@ class SetupGuideScreen extends StatelessWidget {
       (l10n.guideLightTitle, l10n.guideLightText),
       (l10n.guidePowerTitle, l10n.guidePowerText),
       (l10n.guideCalibrationTitle, l10n.guideCalibrationText),
+      (l10n.guidePlayTitle, l10n.guidePlayText),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.guideTitle)),

@@ -173,6 +173,7 @@ class TurnAutomaton {
   bool _turnOver = false;
   bool _occludedReported = false;
   bool _movedReported = false;
+  int _occludedSince = 0;
   int? _firstFrame;
   int _nextLook = 0;
 
@@ -279,11 +280,11 @@ class TurnAutomaton {
     _phase = TurnPhase.waiting;
     switch (change.kind) {
       case ChangeKind.none:
-        return [NothingFound(t), if (_boardEmpty) ..._checkCamera(t)];
+        return [NothingFound(t), ..._checkCamera(t)];
       case ChangeKind.unclear:
         observer.accept(empty: false);
         _boardEmpty = false;
-        return [UnclearChange(t)];
+        return [UnclearChange(t), ..._checkCamera(t)];
       case ChangeKind.darts:
         observer.accept(empty: false);
         _boardEmpty = false;
@@ -296,6 +297,7 @@ class TurnAutomaton {
           if (change.lost.isNotEmpty) DartsLost(t, change.lost),
           if (change.darts.isNotEmpty)
             DartsFound(t, darts: change.darts, latencyMicros: t - motionEnd),
+          ..._checkCamera(t),
         ];
       case ChangeKind.large:
         return const [];
@@ -311,7 +313,7 @@ class TurnAutomaton {
     _occludedReported = false;
     _phase = TurnPhase.turnComplete;
     observer.accept(empty: false);
-    return [DartsLeft(t)];
+    return [DartsLeft(t), ..._checkCamera(t)];
   }
 
   List<TurnEvent> _cleared(int t, {required bool early}) {
@@ -327,12 +329,22 @@ class TurnAutomaton {
   List<TurnEvent> _occluded(int t) {
     _phase = TurnPhase.occluded;
     _nextLook = t + config.occludedRetryMicros;
-    if (_occludedReported) return const [];
-    _occludedReported = true;
-    return [BoardOccluded(t)];
+    if (!_occludedReported) {
+      _occludedReported = true;
+      _occludedSince = t;
+      return [BoardOccluded(t), ..._checkCamera(t)];
+    }
+    final moved = _checkCamera(t);
+    if (moved.isNotEmpty || _movedReported) return moved;
+    // Nobody stands still that long: the phone probably slipped so far that
+    // the anchors are not found again.
+    if (t - _occludedSince < config.occludedMovedMicros) return const [];
+    _movedReported = true;
+    return [CameraMoved(t, null)];
   }
 
-  /// Only with an empty board: darts and their shadows cover the anchors.
+  /// Compares the anchors. Darts, their shadows or a hand may cover some of
+  /// them; the measurement needs half and takes the median.
   List<TurnEvent> _checkCamera(int t) {
     final shift = observer.cameraShift();
     if (shift == null) return const [];

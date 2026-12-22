@@ -4,15 +4,18 @@ import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/settings_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/screen_wake.dart';
 import '../camera/camera_session.dart';
 import '../camera/camera_view.dart';
+import 'detection_debug.dart';
 import 'motion_chart.dart';
 
-/// Debug screen: camera and processing figures, motion chart, thresholds
-/// and the log. Used to check the M3 targets on the phone (frame rate,
-/// processing time, memory over 10 minutes).
+/// Debug screen: camera and processing figures, motion chart, the pictures
+/// behind the last dart detection, thresholds and the log. Used to check
+/// the targets on the phone (frame rate, processing time, memory over 10
+/// minutes) and for figures in the thesis.
 class VisionDebugScreen extends StatelessWidget {
   /// Creates the screen.
   const VisionDebugScreen({super.key});
@@ -61,7 +64,8 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
     final state = ref.watch(cameraSessionProvider);
     final session = ref.read(cameraSessionProvider.notifier);
     final stats = session.stats;
-    final config = session.config;
+    final config = ref.watch(settingsProvider.select((s) => s.vision));
+    final setVision = ref.read(settingsProvider.notifier).setVision;
     final last = stats.last;
     final info = state.handle?.info;
     final frame = session.frameSize;
@@ -158,6 +162,8 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
               limit: config.motionFraction,
             ),
             const SizedBox(height: 16),
+            const DetectionDebug(),
+            const SizedBox(height: 16),
             Text(l10n.debugSettings, style: theme.textTheme.titleMedium),
             Text(l10n.debugMinDiff(config.minDiffThreshold)),
             Slider(
@@ -167,9 +173,7 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
               max: 40,
               divisions: 38,
               onChanged: (v) => setState(
-                () => session.updateConfig(
-                  config.copyWith(minDiffThreshold: v.round()),
-                ),
+                () => setVision(config.copyWith(minDiffThreshold: v.round())),
               ),
             ),
             Text(l10n.debugNoiseFactor(config.noiseFactor.toStringAsFixed(1))),
@@ -178,9 +182,8 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
               min: 2,
               max: 8,
               divisions: 12,
-              onChanged: (v) => setState(
-                () => session.updateConfig(config.copyWith(noiseFactor: v)),
-              ),
+              onChanged: (v) =>
+                  setState(() => setVision(config.copyWith(noiseFactor: v))),
             ),
             Text(
               l10n.debugMotionFraction(
@@ -192,15 +195,14 @@ class _DebugBodyState extends ConsumerState<_DebugBody> {
               min: 0.0005,
               max: 0.02,
               divisions: 39,
-              onChanged: (v) => setState(
-                () => session.updateConfig(config.copyWith(motionFraction: v)),
-              ),
+              onChanged: (v) =>
+                  setState(() => setVision(config.copyWith(motionFraction: v))),
             ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () =>
-                    setState(() => session.updateConfig(const VisionConfig())),
+                    setState(() => setVision(const VisionConfig())),
                 child: Text(l10n.debugReset),
               ),
             ),

@@ -115,6 +115,13 @@ class HomeScreen extends ConsumerWidget {
                   subtitle: l10n.homeBoardTestSubtitle,
                   onTap: () => context.push(Routes.boardTest),
                 ),
+                entry(
+                  key: const Key('homeSettings'),
+                  icon: Icons.settings,
+                  title: l10n.homeSettings,
+                  subtitle: l10n.homeSettingsSubtitle,
+                  onTap: () => context.push(Routes.settings),
+                ),
                 const SizedBox(height: 24),
                 Text(
                   l10n.versionLabel(appVersion),

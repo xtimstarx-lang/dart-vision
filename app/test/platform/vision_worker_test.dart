@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dart_vision_core/dart_vision_core.dart';
+import 'package:dart_vision_core/synthetic.dart';
 import 'package:dartvision_app/platform/camera_service.dart';
 import 'package:dartvision_app/platform/frame_processor.dart';
 import 'package:dartvision_app/platform/screen_wake.dart';
@@ -93,6 +94,57 @@ void main() {
     await worker.dispose();
     expect(await pending, isEmpty);
     expect(await worker.takeSequence(), isEmpty);
+  });
+
+  test('the background isolate finds darts and follows orders', () async {
+    // SYNTHETIC pictures of a board.
+    final play = SyntheticPlay(SyntheticBoard(SyntheticCamera.placed()));
+    final worker = await VisionWorker.spawn(const VisionConfig());
+    addTearDown(worker.dispose);
+    Future<List<PipelineResult>> film(Iterable<GrayFrame> frames) async {
+      final results = <PipelineResult>[];
+      for (final f in frames) {
+        final result = worker.results.first;
+        final taken = worker.trySubmit(
+          CameraFrame(
+            width: f.width,
+            height: f.height,
+            bytesPerRow: f.stride,
+            bytes: f.bytes,
+            format: FramePixelFormat.luminance,
+            timestampMicros: f.timestampMicros,
+          ),
+        );
+        expect(taken, isTrue);
+        results.add(await result);
+      }
+      return results;
+    }
+
+    expect((await film(play.quiet(0.2))).last.phase, isNull);
+    worker
+      ..control(StartDetection(play.board.calibration))
+      ..control(const KeepSnapshots(true));
+    expect((await film(play.quiet(1))).last.phase, TurnPhase.waiting);
+
+    final results = await film([
+      ...play.throwDart(SyntheticDart(BoardPoint.polar(103, 1))),
+      ...play.quiet(0.8),
+    ]);
+    final found = results.expand((r) => r.events).single as DartsFound;
+    expect(found.darts.single.field.label, 'T20');
+    expect(results.last.dartsInTurn, 1);
+    final snapshot = results.map((r) => r.snapshot).nonNulls.single;
+    expect(snapshot.analysis.darts, hasLength(1));
+
+    worker.control(const SyncDarts(2));
+    expect((await film(play.quiet(0.1))).last.dartsInTurn, 2);
+    worker.control(const EndDetectedTurn());
+    expect((await film(play.quiet(0.1))).last.phase, TurnPhase.turnComplete);
+    worker.control(const ResumePipeline());
+    expect((await film(play.quiet(0.1))).last.phase, TurnPhase.turnComplete);
+    worker.control(const StopDetection());
+    expect((await film(play.quiet(0.1))).last.phase, isNull);
   });
 
   test('BGRA frames are converted to brightness', () {

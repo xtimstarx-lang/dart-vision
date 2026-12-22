@@ -106,6 +106,7 @@ class RecordingController extends Notifier<RecordingState> {
           displayQuarterTurns: camera.displayRotation?.quarterTurns ?? 0,
           calibration: calibration,
           visionConfig: camera.config,
+          hFovDegrees: camera.config.hFovDegrees,
         ),
       );
       await store.save(session);
@@ -173,6 +174,7 @@ class RecordingController extends Notifier<RecordingState> {
     if (session == null || !ref.mounted) return;
     state = state.copyWith(status: RecordingStatus.saving);
     final sid = session.meta.sessionId;
+    final watch = Stopwatch()..start();
     try {
       final camera = _camera;
       final after = await camera.captureColorFrame();
@@ -180,13 +182,20 @@ class RecordingController extends Notifier<RecordingState> {
           ? await camera.takeSequence()
           : const <GrayFrame>[];
       final before = _reference ?? after;
-      final crop = CropRect.aroundBoard(session.meta.calibration);
-      final jpegs = await _encode(
-        ref.read(backgroundProvider),
-        before,
-        after,
-        crop,
+      final run = ref.read(backgroundProvider);
+      final found = await _detect(run, before.y, after.y, session.meta);
+      final latency = settled == null
+          ? null
+          : session.meta.visionConfig.settleMicros ~/ 1000 +
+                watch.elapsedMilliseconds;
+      // Also the space in front of the board, where darts reach.
+      final crop = CropRect.aroundBoard(session.meta.calibration).union(
+        BoardView(
+          session.meta.calibration,
+          hFovDegrees: session.meta.hFovDegrees,
+        ).crop,
       );
+      final jpegs = await _encode(run, before, after, crop);
       final id = session.nextId;
       final capture = Capture(
         id: id,
@@ -198,6 +207,9 @@ class RecordingController extends Notifier<RecordingState> {
             : 'sequences/${id.toString().padLeft(6, '0')}',
         motionMillis: settled == null ? null : settled.durationMicros ~/ 1000,
         longMotion: settled?.long ?? false,
+        predictions: [
+          for (final d in found) d.toPrediction(latencyMs: latency),
+        ],
       );
       final store = ref.read(recordingStoreProvider);
       await store.writeFile(sid, capture.frameBefore, jpegs[0]);
@@ -232,6 +244,21 @@ class RecordingController extends Notifier<RecordingState> {
       }
     }
   }
+
+  /// The dart detection on the pictures before and after, so that the
+  /// labels later show how good it was. In the background like [_encode].
+  static Future<List<DetectedDart>> _detect(
+    BackgroundRunner run,
+    GrayFrame before,
+    GrayFrame after,
+    SessionMeta meta,
+  ) => run(() {
+    final view = BoardView(meta.calibration, hFovDegrees: meta.hFovDegrees);
+    return ClassicDetector(
+      view,
+      config: meta.visionConfig,
+    ).analyze(view.cropOf(before), view.cropOf(after)).darts;
+  });
 
   /// JPEG encoding in the background. A static method, so the closure
   /// carries nothing but the two frames and the crop into the isolate.

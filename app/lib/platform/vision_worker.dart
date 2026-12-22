@@ -99,6 +99,9 @@ class VisionWorker implements FrameProcessor {
       _port?.send(_RegionMessage(region));
 
   @override
+  void control(DetectionCommand command) => _port?.send(command);
+
+  @override
   void setKeepSequence(bool keep) => _port?.send(_KeepSequence(keep));
 
   @override
@@ -155,6 +158,8 @@ class VisionWorker implements FrameProcessor {
           pipeline.config = c;
         case final _RegionMessage r:
           pipeline.region = r.region;
+        case final DetectionCommand c:
+          c.applyTo(pipeline);
         case final _KeepSequence k:
           pipeline.keepSequence = k.keep;
         case final _SequenceRequest r:

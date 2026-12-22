@@ -145,6 +145,8 @@ void main() {
     // Back in the assistant: saved, wire model live, exposure locked,
     // motion only on the board.
     expect(rig.store.saves, 1);
+    // To notice later that the phone was moved.
+    expect(rig.store.json!['anchors'], isNotNull);
     final saved = await rig.store.load();
     expect(saved!.points, hasLength(5));
     expect(saved.matchesImage(320, 180), isTrue);

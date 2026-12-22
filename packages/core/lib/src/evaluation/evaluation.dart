@@ -319,3 +319,67 @@ List<EvaluationSample> samplesFromEvents(
         source: '$source#$i',
       ),
 ];
+
+/// How often predictions with a similar confidence were right. If the
+/// confidence is honest, [accuracy] is close to [meanConfidence].
+class ConfidenceBin {
+  /// Creates a bin for confidences from [from] up to, not including, [to].
+  const ConfidenceBin({
+    required this.from,
+    required this.to,
+    required this.count,
+    required this.correct,
+    required this.meanConfidence,
+  });
+
+  /// Lower limit.
+  final double from;
+
+  /// Upper limit (1 belongs to the last bin).
+  final double to;
+
+  /// Predictions in the bin.
+  final int count;
+
+  /// Those with the right field.
+  final int correct;
+
+  /// Mean confidence of the predictions.
+  final double meanConfidence;
+
+  /// Share of right fields.
+  double get accuracy => correct / count;
+}
+
+/// Sorts [samples] by confidence into bins between [limits] (ascending);
+/// empty bins and samples without a confidence are left out.
+List<ConfidenceBin> confidenceBins(
+  Iterable<EvaluationSample> samples, {
+  List<double> limits = const [0, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1],
+}) {
+  final bins = <ConfidenceBin>[];
+  for (var i = 0; i + 1 < limits.length; i++) {
+    final last = i + 2 == limits.length;
+    var count = 0;
+    var correct = 0;
+    var sum = 0.0;
+    for (final s in samples) {
+      final c = s.confidence;
+      if (c == null || c < limits[i] || (!last && c >= limits[i + 1])) continue;
+      count++;
+      sum += c;
+      if (s.predicted == s.actual) correct++;
+    }
+    if (count == 0) continue;
+    bins.add(
+      ConfidenceBin(
+        from: limits[i],
+        to: limits[i + 1],
+        count: count,
+        correct: correct,
+        meanConfidence: sum / count,
+      ),
+    );
+  }
+  return bins;
+}

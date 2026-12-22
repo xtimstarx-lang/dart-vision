@@ -6,7 +6,7 @@
   },
   "homeTagline": "Erkennt deine Würfe mit der Handykamera",
   "homeNewGame": "Neues Spiel",
-  "homeNewGameSubtitle": "301, 501, 701 · Punkte per Antippen eingeben",
+  "homeNewGameSubtitle": "301, 501, 701 · mit Kamera oder von Hand",
   "homeResume": "Spiel fortsetzen",
   "homeResumeSubtitle": "{players} · {score} · begonnen {date}",
   "@homeResumeSubtitle": {
@@ -307,13 +307,15 @@
   "guideFrameTitle": "3. Bildausschnitt",
   "guideFrameText": "Die ganze Scheibe bis zum äußeren Doppelring muss im Bild sein und mindestens die halbe Bildhöhe füllen. Im Assistenten soll die Scheibe zwischen den beiden Kreisen liegen.",
   "guideFixTitle": "4. Festhalten",
-  "guideFixText": "Das Handy muss fest stehen: Stativ, Klemmhalterung oder ein Regal. Nach der Kalibrierung darf es sich nicht mehr bewegen. Rutscht es doch, merkt die App das später und bittet um eine neue Kalibrierung.",
+  "guideFixText": "Das Handy muss fest stehen: Stativ, Klemmhalterung oder ein Regal. Nach der Kalibrierung darf es sich nicht mehr bewegen. Rutscht es doch, meldet die App im Spiel „Handy bewegt? Bitte neu kalibrieren“. Liegt das Drahtmodell nicht mehr auf den Drähten, ebenfalls neu kalibrieren.",
   "guideLightTitle": "5. Licht",
-  "guideLightText": "Gleichmäßiges Licht hilft sehr. Ein LED-Ring um die Scheibe ist ideal, aber keine Pflicht. Vermeide Sonnenlicht, das wandert, und Lampen, die harte Schatten werfen.",
+  "guideLightText": "Gleichmäßiges Licht hilft sehr. Ein LED-Ring um die Scheibe ist ideal, aber keine Pflicht. Vermeide Sonnenlicht, das wandert, und Lampen, die harte Schatten werfen. Die App kommt mit einem Schatten pro Pfeil zurecht. Schwierig wird es, wenn der Schatten im Bild fast auf dem Pfeil liegt; dann die Lampe oder das Handy ein Stück versetzen. Schwarze Pfeile auf schwarzen Feldern sieht die Kamera schlecht, Pfeile mit hellen Flights und blanker Spitze besser.",
   "guidePowerTitle": "6. Strom",
   "guidePowerText": "Die Kamera braucht viel Akku. Für längere Spiele das Handy ans Ladekabel hängen.",
   "guideCalibrationTitle": "7. Kalibrieren",
   "guideCalibrationText": "Tippe im Kalibrier-Bildschirm vier Stellen auf der Außenkante des Doppelrings an, jeweils an einer Segmentgrenze: K1 zwischen 20 und 1, K2 zwischen 6 und 10, K3 zwischen 3 und 19, K4 zwischen 11 und 14 (im Uhrzeigersinn). Lass den Finger liegen und schieb ihn, dann zeigt eine Lupe die Stelle vergrößert. Zur Kontrolle kannst du die Bullmitte antippen: Liegt sie mehr als 3 mm daneben, prüfe die vier Punkte. Danach liegt ein Drahtmodell über dem Bild; es muss genau auf den Drähten der Scheibe liegen.",
+  "guidePlayTitle": "8. Spielen mit der Kamera",
+  "guidePlayText": "Beim Spiel „Kamera“ als Eingabe wählen. Sind alle Pfeile aus der Scheibe, „Scheibe ist leer“ tippen und kurz warten, bis „Bereit für Dart 1“ dasteht. Dann normal werfen. Gelbe Darts sind unsicher: antippen und das Feld bestätigen oder ändern. Prallt ein Pfeil ab, „Daneben“ tippen. Hat die App einen Pfeil übersehen, oben auf das Plus tippen und das Feld eintragen. Nach dem dritten Dart alle Pfeile ziehen; die App erkennt die leere Scheibe und macht mit dem nächsten Spieler weiter.",
   "debugTitle": "Messwerte Kamera",
   "debugResolution": "Vorschau",
   "debugSensor": "Sensor-Ausrichtung",
@@ -609,7 +611,7 @@
       }
     }
   },
-  "evaluationNoPredictions": "Noch keine erkannten Würfe zum Vergleichen. Die automatische Erkennung kommt mit Meilenstein 6. Danach stehen hier Feld-, Segment- und Ring-Genauigkeit, die häufigsten Verwechslungen, der mittlere Fehler in mm und die Latenz.",
+  "evaluationNoPredictions": "Noch keine erkannten Würfe zum Vergleichen. Spiele mit der Kamera oder nimm Würfe auf und labele sie. Danach stehen hier Feld-, Segment- und Ring-Genauigkeit, die häufigsten Verwechslungen, der mittlere Fehler in mm und die Latenz.",
   "evaluationDarts": "Verglichene Darts: {count}",
   "@evaluationDarts": {
     "placeholders": {
@@ -662,5 +664,175 @@
   },
   "evaluationShareCsv": "CSV teilen",
   "sessionNotFound": "Sitzung nicht gefunden",
-  "labelNotFound": "Aufnahme nicht gefunden"
+  "labelNotFound": "Aufnahme nicht gefunden",
+  "setupInput": "Eingabe",
+  "setupInputCamera": "Kamera",
+  "setupInputManual": "Von Hand",
+  "setupInputCameraHint": "Die Kamera erkennt die Würfe. Das Handy muss dafür fest stehen und kalibriert sein.",
+  "gameInputCamera": "Kamera",
+  "gameAddDart": "Dart {n} eintragen",
+  "@gameAddDart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameUncertain": "unsicher, bitte prüfen",
+  "gameNotCalibrated": "Die Kamera ist noch nicht kalibriert.",
+  "gameNotCalibratedButSaved": "Prüfe zuerst, ob die letzte Kalibrierung noch passt.",
+  "gameEmptyQuestion": "Sind alle Pfeile aus der Scheibe gezogen? Die App merkt sich jetzt, wie die leere Scheibe aussieht.",
+  "gameBoardEmpty": "Scheibe ist leer",
+  "gameRelearn": "Scheibe neu lernen",
+  "gameCameraMoved": "Handy bewegt? Bitte neu kalibrieren.",
+  "gameIgnore": "Ausblenden",
+  "detectionLearning": "Leere Scheibe wird gelernt, kurz nicht bewegen",
+  "detectionWaiting": "Bereit für Dart {n}",
+  "@detectionWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detectionMotion": "Bewegung …",
+  "detectionOccluded": "Scheibe verdeckt, ich warte",
+  "detectionPull": "Bitte alle Pfeile ziehen",
+  "detectionRemoving": "Pfeile werden gezogen …",
+  "noticeNothingFound": "Kein neuer Pfeil in der Scheibe. Abgeprallt oder daneben? Dann „Daneben“ tippen.",
+  "noticeUnclear": "Etwas hat sich verändert, aber ein Pfeil ist nicht klar zu erkennen. Bitte oben auf den nächsten Dart tippen und das Feld eintragen.",
+  "noticeDartLost": "Ein Pfeil steckt nicht mehr. Zählt er nicht, oben antippen und auf „Miss“ ändern.",
+  "noticeDartsLeft": "Es stecken noch Pfeile. Danach geht es weiter.",
+  "noticeEndedEarly": "Pfeile gezogen, Aufnahme beendet. War das falsch, „Rückgängig“ tippen.",
+  "sayTurn": "{scored}. Rest {rest}.",
+  "@sayTurn": {
+    "placeholders": {
+      "scored": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "sayBust": "Überworfen. Rest {rest}.",
+  "@sayBust": {
+    "placeholders": {
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "sayLegWon": "Leg für {name}!",
+  "@sayLegWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sayMatchWon": "Spiel gewonnen, {name}!",
+  "@sayMatchWon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saySample": "Hundertachtzig!",
+  "homeSettings": "Einstellungen",
+  "homeSettingsSubtitle": "Sprachausgabe, Erkennung, Datenschutz",
+  "settingsTitle": "Einstellungen",
+  "settingsSpeech": "Sprachausgabe",
+  "settingsSpeechSubtitle": "Sagt nach jeder Aufnahme die Punkte und den Rest an",
+  "settingsSpeechTest": "Stimme testen",
+  "settingsSpeechMissing": "Auf diesem Handy ist keine deutsche Stimme installiert. In den Systemeinstellungen unter „Sprachausgabe“ lässt sich eine laden.",
+  "settingsDetection": "Erkennung",
+  "settingsConfidence": "Darts als unsicher markieren unter {value} %",
+  "@settingsConfidence": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsConfidenceHint": "Unsichere Darts sind gelb. Höher: mehr Darts zum Prüfen, weniger übersehene Fehler.",
+  "settingsAdvanced": "Erweitert",
+  "settingsFov": "Blickwinkel der Kamera: {value}°",
+  "@settingsFov": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFovHint": "Waagrechter Bildwinkel der Hauptkamera im Querformat, bei den meisten Handys 60 bis 75°. Bestimmt, in welcher Richtung die App einen Pfeil erwartet.",
+  "settingsChange": "Kleinste Helligkeitsänderung: {value}",
+  "@settingsChange": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsChangeHint": "Höher: weniger Fehlalarme. Niedriger: Pfeile mit wenig Kontrast werden eher gefunden.",
+  "settingsNoise": "Abstand zum Bildrauschen: {value}×",
+  "@settingsNoise": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShift": "Hinweis „Handy bewegt“ ab {value} Pixeln",
+  "@settingsShift": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReset": "Erkennung auf Standardwerte",
+  "settingsAbout": "Über die App",
+  "settingsPrivacy": "Datenschutz",
+  "settingsPrivacyText": "DartVision verarbeitet alle Kamerabilder nur auf diesem Handy. Die App hat keinen Internetzugriff und sammelt keine Daten. Bilder werden nur gespeichert, wenn du im Aufnahmemodus Würfe aufnimmst, und verlassen das Handy nur, wenn du sie selbst exportierst und teilst.",
+  "settingsLicenses": "Lizenzen",
+  "debugDetection": "Wurferkennung",
+  "debugDetectionStart": "Scheibe ist leer: Erkennung starten",
+  "debugDetectionNeedsCalibration": "Erst kalibrieren, dann lässt sich die Erkennung hier beobachten.",
+  "debugDetectionWaiting": "Noch kein Vergleich. Wirf einen Pfeil.",
+  "debugPhase": "Zustand",
+  "debugKind": "Ergebnis",
+  "debugChangeThresholds": "Schwelle niedrig / hoch / Rauschen",
+  "debugBrightness": "Helligkeit: Faktor / Versatz",
+  "debugChanged": "Geänderte Fläche / Bereiche",
+  "debugTimes": "Differenzbild / Suche",
+  "debugLatency": "Vom Einschlag bis zum Ergebnis",
+  "debugMask": "Geänderte Pixel zeigen",
+  "debugDart": "{field} · {confidence} % · {length} mm · Neigung {tilt}°",
+  "@debugDart": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "confidence": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      },
+      "tilt": {
+        "type": "int"
+      }
+    }
+  },
+  "debugDartDoubts": "Zweifel: {doubts}",
+  "@debugDartDoubts": {
+    "placeholders": {
+      "doubts": {
+        "type": "String"
+      }
+    }
+  },
+  "debugLegend": "Grün/Gelb: gefundener Pfeil mit Spitze · Blau: erwartete Richtung · Violett: geänderte Pixel"
 }

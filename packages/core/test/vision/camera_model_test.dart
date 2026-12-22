@@ -29,6 +29,40 @@ void main() {
     hFovDegrees: fov,
   );
 
+  test('frames that arrive in portrait (iOS) give the same camera', () {
+    for (final camera in cameras.values) {
+      final model = modelOf(camera);
+      // The picture turned a quarter turn clockwise: (u, v) → (h − v, u).
+      final turn = Homography([
+        0,
+        -1,
+        camera.height.toDouble(),
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+      ]);
+      final portrait = CameraModel.fromHomography(
+        turn * Homography(camera.boardToImage.m),
+        width: camera.height,
+        height: camera.width,
+      );
+      expect(portrait.focal, closeTo(model.focal, 1e-9));
+      final (x, y, z) = model.cameraCentre;
+      final (px, py, pz) = portrait.cameraCentre;
+      expect(
+        [px, py, pz],
+        [closeTo(x, 1e-6), closeTo(y, 1e-6), closeTo(z, 1e-6)],
+      );
+      final d = model.dartVector(const BoardPoint(50, 60));
+      final pd = portrait.dartVector(const BoardPoint(50, 60));
+      expect(pd.x, closeTo(-d.y, 1e-6));
+      expect(pd.y, closeTo(d.x, 1e-6));
+    }
+  });
+
   cameras.forEach((name, camera) {
     test('recovers the pose of a synthetic camera $name', () {
       final model = modelOf(camera);

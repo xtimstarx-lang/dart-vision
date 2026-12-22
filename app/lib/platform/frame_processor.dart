@@ -23,6 +23,80 @@ GrayFrame grayFromCameraFrame(CameraFrame f) => switch (f.format) {
   ),
 };
 
+/// An order for the dart detection inside the [VisionPipeline]. Sent to the
+/// background isolate, therefore an object and not a closure.
+sealed class DetectionCommand {
+  const DetectionCommand();
+
+  /// Carries the order out.
+  void applyTo(VisionPipeline pipeline);
+}
+
+/// Look for darts from now on; the board is empty.
+class StartDetection extends DetectionCommand {
+  /// Creates the order for the camera calibrated by [calibration].
+  const StartDetection(this.calibration);
+
+  /// The calibration.
+  final Calibration calibration;
+
+  @override
+  void applyTo(VisionPipeline pipeline) => pipeline.startDetection(calibration);
+}
+
+/// Stop looking for darts.
+class StopDetection extends DetectionCommand {
+  /// Creates the order.
+  const StopDetection();
+
+  @override
+  void applyTo(VisionPipeline pipeline) => pipeline.stopDetection();
+}
+
+/// The turn is over: the darts have to be pulled before new ones count.
+class EndDetectedTurn extends DetectionCommand {
+  /// Creates the order.
+  const EndDetectedTurn();
+
+  @override
+  void applyTo(VisionPipeline pipeline) =>
+      pipeline.detector?.automaton.endTurn();
+}
+
+/// The current turn has [count] darts after input or undo by hand.
+class SyncDarts extends DetectionCommand {
+  /// Creates the order.
+  const SyncDarts(this.count);
+
+  /// Darts in the turn, 0–3.
+  final int count;
+
+  @override
+  void applyTo(VisionPipeline pipeline) =>
+      pipeline.detector?.automaton.syncDarts(count);
+}
+
+/// The camera was restarted, the board has not changed.
+class ResumePipeline extends DetectionCommand {
+  /// Creates the order.
+  const ResumePipeline();
+
+  @override
+  void applyTo(VisionPipeline pipeline) => pipeline.reset();
+}
+
+/// Attach the pictures of every comparison to the results (debug view).
+class KeepSnapshots extends DetectionCommand {
+  /// Creates the order.
+  const KeepSnapshots(this.keep);
+
+  /// Whether to attach them.
+  final bool keep;
+
+  @override
+  void applyTo(VisionPipeline pipeline) => pipeline.keepSnapshots = keep;
+}
+
 /// Runs the [VisionPipeline] on camera frames.
 abstract class FrameProcessor {
   /// Takes [frame] unless still busy with an earlier one. Returns `false`
@@ -39,6 +113,9 @@ abstract class FrameProcessor {
   /// Restricts the motion measurement to [region] (frame pixels, e.g. the
   /// board outline from the calibration); `null` measures the whole frame.
   void updateRegion(List<ImagePoint>? region);
+
+  /// Controls the dart detection.
+  void control(DetectionCommand command);
 
   /// Keeps (or stops keeping) the shrunk frames of the last seconds.
   void setKeepSequence(bool keep);
@@ -81,6 +158,12 @@ class InlineFrameProcessor implements FrameProcessor {
 
   @override
   void updateRegion(List<ImagePoint>? region) => _pipeline.region = region;
+
+  @override
+  void control(DetectionCommand command) => command.applyTo(_pipeline);
+
+  /// The running detection, if any (for tests).
+  ThrowDetector? get detector => _pipeline.detector;
 
   /// The motion area currently in use (for tests).
   List<ImagePoint>? get region => _pipeline.region;

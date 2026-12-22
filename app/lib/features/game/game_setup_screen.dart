@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/settings_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../router.dart';
 import 'game_controller.dart';
@@ -75,6 +76,9 @@ class _GameSetupScreenState extends ConsumerState<GameSetupScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final cameraInput = ref.watch(
+      settingsProvider.select((s) => s.cameraInput),
+    );
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 8),
       child: Text(text, style: theme.textTheme.titleMedium),
@@ -122,6 +126,39 @@ class _GameSetupScreenState extends ConsumerState<GameSetupScreen> {
                             : null,
                       ),
                       onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                heading(l10n.setupInput),
+                SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.photo_camera),
+                      label: Text(
+                        l10n.setupInputCamera,
+                        key: const Key('withCamera'),
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.touch_app),
+                      label: Text(
+                        l10n.setupInputManual,
+                        key: const Key('byHand'),
+                      ),
+                    ),
+                  ],
+                  selected: {cameraInput},
+                  onSelectionChanged: (s) => ref
+                      .read(settingsProvider.notifier)
+                      .setCameraInput(s.first),
+                ),
+                if (cameraInput)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      l10n.setupInputCameraHint,
+                      style: theme.textTheme.bodySmall,
                     ),
                   ),
                 heading(l10n.setupIn),

@@ -8,14 +8,14 @@ Die vollständige Spezifikation steht in [docs/BAU_PROMPT.md](docs/BAU_PROMPT.md
 
 | Ordner | Inhalt |
 |---|---|
-| `packages/core/` | Pure-Dart-Paket ohne Flutter: Scheibengeometrie, Punkteberechnung, X01-Spielregeln, Checkout-Wege, Statistik, später Bildverarbeitung. Läuft mit `dart test` und als Kommandozeilenwerkzeug. |
+| `packages/core/` | Pure-Dart-Paket ohne Flutter: Scheibengeometrie, Punkteberechnung, X01-Spielregeln, Checkout-Wege, Statistik, Kalibrierung und Wurferkennung. Läuft mit `dart test` und als Kommandozeilenwerkzeug. |
 | `app/` | Flutter-App (Android, iOS): Kamera, Oberfläche, Speicherung. |
 | `ml/` | Python-Skripte: Export der App in einen YOLO-Datensatz umwandeln (M5), ab Meilenstein 7 Training und Colab-Notebook. Siehe [ml/README.md](ml/README.md). |
 | `site/` | (ab Meilenstein 8) Landingpage mit APK-Download. |
 | `docs/` | Entscheidungen, Fortschritt, Notizen für die Diplomarbeit. |
 | `tool/` | Hilfsskripte: `setup_cloud.sh` (Umgebung einrichten), `check_coverage.sh` (Core-Tests mit Abdeckung). |
 
-Im Core-Paket außerdem: `dart run benchmark/motion_benchmark.dart` (Rechenzeit des Bewegungsmaßes) und `dart run bin/eval_sequences.dart <Ordner|Export.zip>` (wertet aufgezeichnete Bildfolgen oder einen Export des Aufnahmemodus aus). Wie Aufnahmen für die Arbeit entstehen, steht in [docs/EVALUATION.md](docs/EVALUATION.md).
+Im Core-Paket außerdem: `dart run bin/eval_sequences.dart <Ordner|Export.zip>` (wertet aufgezeichnete Bildfolgen oder einen Export des Aufnahmemodus aus, auch mit der aktuellen Wurferkennung), `dart run bin/eval_synthetic.dart 100 2026` (Wurferkennung auf künstlichen Bildern) und die Rechenzeiten in `benchmark/`. Wie Aufnahmen für die Arbeit entstehen, steht in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## App auf das Handy bringen (Android)
 

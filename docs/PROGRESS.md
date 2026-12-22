@@ -37,7 +37,8 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ Vibration bei jeder Eingabe und bei Leg-Gewinn
 - ✅ App: 15 Tests grün, darunter ein komplettes 501-Double-Out-Spiel mit 2 Spielern durch die echte App, Bust/Rückgängig/Korrektur, Fortsetzen nach Neustart
 - ⬜ APK „manueller Modus“ auf Tims Handy (wartet auf das Repository und die CI)
-- ⬜ Sprachausgabe kommt mit M6 (dort ist sie ohnehin Teil der Kamera-Integration), Einstellungen-Bildschirm ebenfalls später
+- ✅ Sprachausgabe und Einstellungen-Bildschirm (nachgeholt in M6)
+
 ## M3 Kamera und Pipeline-Grundgerüst 🟡
 
 - ✅ Core `vision/`: `GrayFrame` (mit Zeilenabstand), Y-Ebene und BGRA → Graustufen, Verkleinern, 3×3-Glättung, Ellipsenmaske
@@ -81,12 +82,28 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ App: Aufnahmemodus mit Drahtmodell über der Vorschau, automatische und manuelle Aufnahme, Bildfolge optional, Farbbilder aus den YUV-Ebenen
 - ✅ App: Sitzungsliste, Sitzung mit allen Aufnahmen, Labelmodus (Spitze antippen, Lupe beim Verschieben, Feld aus der Kalibrierung, Korrektur, Daneben, Pfeile gezogen, Nichts Neues, Vorher/Nachher)
 - ✅ App: Export als ZIP über den Teilen-Dialog nur nach Hinweis auf den Datenschutz; Sitzung löschen
-- ✅ App: Auswertungsbildschirm mit CSV-Export (zeigt bis M6, dass es noch nichts zu vergleichen gibt)
+- ✅ App: Auswertungsbildschirm mit CSV-Export (seit M6 mit den Ergebnissen der Erkennung)
 - ✅ `ml/scripts/convert_app_export.py`: Export → YOLO (cal1–cal4, tip), Aufteilung pro Sitzung; Python-Tests lesen eine vom Dart-Code geschriebene Testdatei, in der CI frisch erzeugt
 - ✅ Messprotokoll für Tim: [EVALUATION.md](EVALUATION.md)
 - ✅ Core: 175 Tests grün; App: 54 Tests grün; Python: 4 Tests grün
 - ⬜ Am Handy prüfen (Tim): 50 Würfe aufnehmen, labeln und exportieren; die ZIP-Datei mit `bin/eval_sequences.dart` und `convert_app_export.py` lesen (Abnahme)
 - ⬜ Farbbilder auf iOS (BGRA-Bildstrom; bisher grau)
-## M6 Klassische Wurferkennung ⬜
+## M6 Klassische Wurferkennung 🟡
+
+- ✅ Core: Kameralage aus der Homographie, erwartete Pfeilrichtung für jeden Punkt der Scheibe
+- ✅ Core: Differenzbild mit Helligkeitsausgleich, Kantentoleranz und zwei Schwellen; Pfeilsuche mit Modell (Pfeil und wahlweise Schatten), Feinbestimmung der Spitze, Feld, Konfidenz mit Gründen
+- ✅ Core: Automat für ganze Aufnahmen: neue Pfeile, zwei auf einmal, Abpraller, verlorene Pfeile, Hand im Bild, vorzeitiges und vollständiges Ziehen, Licht wird nachgeführt
+- ✅ Core: „Handy bewegt?“ über Bildausschnitte an den Kalibrierpunkten, auch mitten in einer Aufnahme
+- ✅ Core: Testbild-Generator (Scheibe, Pfeile, Schatten, Hand), `bin/eval_synthetic.dart` (16 Aufbauten), Wiederholung der Erkennung auf exportierten Aufnahmen in `bin/eval_sequences.dart`, `benchmark/detection_benchmark.dart`
+- ✅ App: Spiel mit Kamera als Eingabe: Vorschau mit Drahtmodell und Spitzen, Status in Worten, unsichere Darts gelb, Korrektur und Nachtragen per Antippen, Rückgängig und Eingabe von Hand jederzeit
+- ✅ App: Sprachausgabe (Punkte und Rest, Bust, Leg, Spiel, „Bitte alle Pfeile ziehen“, „Handy bewegt?“), offline mit der Stimme des Handys
+- ✅ App: Einstellungen (Sprachausgabe mit Probe, Schwelle für „unsicher“, erweiterte Werte, Datenschutz, Lizenzen), gespeichert
+- ✅ App: Entwickleransicht mit Differenzbild, Pfeilachse, Spitze, erwarteter Richtung, Schwellwerten, Zeiten pro Schritt und Zeit vom Einschlag bis zum Ergebnis
+- ✅ App: Der Aufnahmemodus speichert zu jeder Aufnahme mit, was die Erkennung sagt; die Auswertung vergleicht mit den Labels
+- ✅ Core: 238 Tests grün, Zeilenabdeckung 98,9 %; App: 75 Tests grün, darunter ganze Aufnahmen mit künstlichen Kamerabildern durch die echte Oberfläche; Python: 4 Tests grün
+- ✅ SYNTHETISCH: 1441 von 1600 Feldern richtig (90,1 %), kein Pfeil übersehen, 54 % der falschen Felder als unsicher markiert (Startwert 2026, Tabelle in THESIS_NOTES 5.6)
+- ⬜ Am Handy prüfen (Tim): ein Leg mit der Kamera spielen; Ergebnis höchstens 1 s nach dem Einschlag; Sprachausgabe; „Handy bewegt?“ erscheint, wenn man das Handy verschiebt
+- ⬜ Abnahme mit echten Aufnahmen (mindestens 50 gelabelte Würfe): mindestens 80 % richtige Felder; danach Schwellwerte nachstellen
+- ⬜ Kotlin-Teil der Sprachausgabe ist einzeln übersetzt, der Swift-Teil noch nicht (braucht den macOS-Lauf der CI)
 ## M7 KI-Modell ⬜
 ## M8 Feinschliff und Veröffentlichung ⬜

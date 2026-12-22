@@ -38,6 +38,10 @@ class _CalibrationBody extends ConsumerStatefulWidget {
 
 class _CalibrationBodyState extends ConsumerState<_CalibrationBody> {
   CalibrationEditor? _editor;
+
+  /// The frozen picture: small parts of it are stored with the calibration
+  /// to notice later that the phone was moved.
+  GrayFrame? _frame;
   DisplayRotation? _rotation;
   ui.Image? _image;
   bool _capturing = false;
@@ -98,6 +102,7 @@ class _CalibrationBodyState extends ConsumerState<_CalibrationBody> {
           );
         }
         _rotation = rotation;
+        _frame = frame;
       });
       appLog.info(
         'calibration',
@@ -194,8 +199,11 @@ class _CalibrationBodyState extends ConsumerState<_CalibrationBody> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
+    final frame = _frame;
     try {
-      await ref.read(calibrationProvider.notifier).confirm(c);
+      await ref
+          .read(calibrationProvider.notifier)
+          .confirm(frame == null ? c : c.withAnchors(frame));
       messenger.showSnackBar(SnackBar(content: Text(l10n.calibrationSaved)));
     } on Object catch (e) {
       appLog.error('calibration', 'Kalibrierung nicht gespeichert', e);

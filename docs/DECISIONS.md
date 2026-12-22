@@ -143,3 +143,40 @@ Export erst nach einem Hinweis, dass die Bilder auch den Raum oder Personen zeig
 
 `ml/scripts/convert_app_export.py` braucht nur die Python-Standardbibliothek. Klassen `cal1`–`cal4` (K1–K4 der Sitzung) und `tip`, Boxen mit fester Kantenlänge (2,5 % der längeren Bildseite), Aufteilung in train/val/test pro Sitzung (fest aus der Sitzungs-ID oder per `--split`). Ob K1–K4 zu den Kalibrierpunkten von DeepDarts passen, wird in M7 geprüft. Die Python-Tests lesen eine SYNTHETISCHE Export-Datei, die der Dart-Code schreibt (`packages/core/tool/make_export_fixture.dart`); die CI erzeugt sie bei jedem Lauf neu.
 
+## 2026-12-22 · Pfeilspitze über ein Modell statt über das äußerste Pixel (M6)
+
+Die Spezifikation nimmt als Spitze das Ende der geänderten Fläche, das entlang der erwarteten Pfeilrichtung d am tiefsten in der Scheibe liegt. Mit Schatten geht das schief: Der Schatten beginnt ebenfalls an der Spitze und läuft bei einer Lampe über der Scheibe und einem Handy darunter genau in die Gegenrichtung, das „tiefste“ Pixel ist dann das Ende des Schattens. Stattdessen wird ein einfaches Modell angepasst: ein Pfeil ab dem Punkt T in einer Richtung nahe d(T), wahlweise mit einer Schattenlinie, die im selben T beginnt. Es gewinnt das Modell, das die meisten geänderten Pixel erklärt; ein Schatten muss mindestens 14 mm zusätzlich erklären, damit er angenommen wird. Die Gegenprobe aus der Spezifikation (das Ende muss schmal sein) steckt in der Bewertung: Pixel, die neben der Spitze zu breit sind, zählen negativ.
+
+Die Mindest-Länglichkeit steht auf 2 statt „ca. 3“: Flights sind breit, künstliche Pfeile liegen nach Herausrechnen der Perspektive bei 2,5 bis 4,5.
+
+## 2026-12-22 · Konfidenz und gelbe Markierung (M6)
+
+Die Konfidenz ist die Wahrscheinlichkeit, dass die Spitze auf dieser Seite des nächsten Drahts liegt (Normalverteilung, σ = 1,5 mm, größer bei verdeckter Spitze oder flachem Schatten), mal Abschlägen für unpassende Form und Lücken. Die Schwelle für „unsicher“ steht auf 70 %: Auf künstlichen Bildern (Startwerte 11 und 12, 1920 Würfe) sind damit etwa 16 % der Darts gelb, und darunter sind rund 59 % der falschen Felder. Bei 60 % wären nur 35 % der Fehler markiert, bei 80 % wären 23 % aller Darts gelb. Gegenprobe mit Startwert 2026: 14,6 % gelb, 54 % der Fehler markiert. In den Einstellungen verstellbar; mit Tims Aufnahmen wird der Wert überprüft. Ein gelber Dart zählt trotzdem sofort; Antippen bestätigt oder ändert ihn.
+
+## 2026-12-22 · „Scheibe ist leer“ bestätigt der Spieler (M6)
+
+Die App kann nicht wissen, ob beim Start schon Pfeile stecken. Deshalb beginnt die Erkennung erst nach dem Knopf „Scheibe ist leer“. Danach erkennt sie das Ziehen selbst: Sieht die Scheibe wieder aus wie leer, ist die Aufnahme beendet, auch nach einem oder zwei Darts (mit Hinweis und „Rückgängig“). Nach dem dritten Dart oder einem Bust zählen neue Pfeile erst, wenn alle gezogen sind. Abpraller zählt die App nicht von selbst als Fehlwurf, weil sie sie nicht von einer Bewegung ohne Wurf unterscheiden kann; der Spieler tippt „Daneben“.
+
+## 2026-12-22 · Verdeckte Scheibe und bewegtes Handy (M6)
+
+Ändert sich mehr als 15 % des Bereichs oder eine zusammenhängende Fläche über 9000 mm² (Pfeil mit Schatten: höchstens etwa 3500 mm²), steht jemand davor; die App wartet und schaut jede Sekunde neu. Nach jeder Bewegung vergleicht sie außerdem Bildausschnitte um die Kalibrierpunkte (normierte Kreuzkorrelation, Median der Verschiebungen). Ab 2 px kommt „Handy bewegt? Bitte neu kalibrieren.“ Rutscht das Handy so weit, dass die Ausschnitte nicht wiedergefunden werden, sieht das aus wie eine verdeckte Scheibe; dauert das 8 s, kommt derselbe Hinweis und verschwindet wieder, falls es doch nur eine Person war.
+
+## 2026-12-22 · Verarbeitung läuft beim Pausieren weiter (M6)
+
+Geht die App in den Hintergrund, wird die Kamera freigegeben, das Isolate mit Referenzbildern und Pfeilzahl bleibt aber bestehen, solange die Erkennung läuft. Sonst müsste man nach jedem Anruf alle Pfeile ziehen und neu anfangen. Eine neue Kalibrierung beendet die Erkennung, weil die Referenz dann nicht mehr passt.
+
+## 2026-12-22 · Sprachausgabe über einen eigenen Kanal (M6)
+
+Vorgesehen war `flutter_tts`. Version 4.2.5 ist gepflegt, unterstützt auf iOS aber nur CocoaPods, nicht den Swift Package Manager, mit dem dieses Projekt baut; Flutter warnt, dass daraus ein Fehler wird. Gebraucht werden nur „sprechen“ und „anhalten“. Das sind rund 80 Zeilen Kotlin (`Speech.kt`, `TextToSpeech`) und 25 Zeilen Swift (`AVSpeechSynthesizer`) hinter dem Kanal `at.dartvision/speech`. Auf Android wird eine auf dem Handy gespeicherte deutsche Stimme bevorzugt, die App braucht weiterhin kein Internet. Kann das Handy kein Deutsch sprechen, läuft das Spiel stumm weiter. Im Android-Manifest steht nur eine `<queries>`-Angabe, keine Berechtigung.
+
+## 2026-12-22 · Einstellungen (M6)
+
+Gespeichert in `settings.json`: Sprachausgabe, letzte Eingabeart, Schwellwerte. Von den Schwellwerten werden nur geänderte gespeichert, damit bessere Standardwerte einer neuen Version ankommen. Die Regler im Messwerte-Bildschirm ändern jetzt dieselben Werte. Der Blickwinkel der Kamera (Standard 65° entlang der langen Bildseite) ist einstellbar, weil die Kamera-Schnittstelle ihn nicht liefert; er bestimmt nur die erwartete Pfeilrichtung, nicht die Lage der Felder.
+
+## 2026-12-22 · Vorerst 720p (M6)
+
+Mit 1080p wäre die Spitze feiner aufgelöst, die Rechenzeit pro Wurf stiege aber auf mehr als das Doppelte. Entschieden wird das mit echten Aufnahmen und der gemessenen Zeit auf Tims Handy (Messwerte-Bildschirm, „Vom Einschlag bis zum Ergebnis“; Ziel höchstens 1 s).
+
+## 2026-12-22 · Synthetische Auswertung mit eigenem Startwert (M6)
+
+Die Schwellwerte wurden an künstlichen Würfen mit Startwert 5 eingestellt; dort waren am Ende 97,2 % der Felder richtig (622 von 640). Mit einem frischen Startwert sind es deutlich weniger (siehe THESIS_NOTES 5.6). In die Arbeit gehören nur Zahlen mit einem Startwert, der nicht zum Einstellen benutzt wurde, und auch die sind als SYNTHETISCH zu kennzeichnen.

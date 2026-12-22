@@ -14,6 +14,7 @@ import 'features/recording/label_screen.dart';
 import 'features/recording/recording_screen.dart';
 import 'features/recording/session_screen.dart';
 import 'features/recording/sessions_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/stats/stats_screen.dart';
 
 /// Route paths.
@@ -32,6 +33,9 @@ abstract final class Routes {
 
   /// Statistics over all matches.
   static const stats = '/stats';
+
+  /// Settings.
+  static const settings = '/settings';
 
   /// Virtual board test screen.
   static const boardTest = '/board-test';
@@ -81,6 +85,10 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: Routes.stats,
       builder: (context, state) => const StatsScreen(),
+    ),
+    GoRoute(
+      path: Routes.settings,
+      builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
       path: Routes.boardTest,

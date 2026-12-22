@@ -37,8 +37,9 @@ class PluginCameraService implements CameraService {
     if (back == null) throw NoBackCameraException();
 
     // 720p is enough for motion (measured at 1/4 resolution) and keeps the
-    // copy per frame small; whether 1080p helps dart detection is decided in
-    // M6 by measurement.
+    // copy per frame small. 1080p would show the tip in more detail but more
+    // than double the time per throw; to be decided with real recordings
+    // (docs/DECISIONS.md, M6).
     final controller = CameraController(
       back,
       ResolutionPreset.high,
@@ -67,7 +68,10 @@ class _PluginCameraHandle implements CameraHandle {
   _PluginCameraHandle(this._controller);
 
   final CameraController _controller;
-  final Stopwatch _clock = Stopwatch()..start();
+
+  /// One clock for all cameras: frame times must not jump back when the
+  /// camera is opened again after a pause.
+  static final Stopwatch _clock = Stopwatch()..start();
 
   @override
   CameraInfo get info {

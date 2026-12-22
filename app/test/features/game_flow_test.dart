@@ -22,6 +22,7 @@ Future<void> startMatch(
   for (var l = 3; l > legs; l--) {
     await tapKey(tester, 'legsMinus');
   }
+  await showKey(tester, 'legsValue');
   expect(textOf(tester, 'legsValue'), '$legs');
   await tapKey(tester, 'startGame');
   await tapKey(tester, 'inputGrid');

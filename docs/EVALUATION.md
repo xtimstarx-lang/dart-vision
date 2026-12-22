@@ -2,7 +2,9 @@
 
 So entstehen die echten Messdaten für Kapitel 6 der Arbeit und die
 Trainingsdaten für das KI-Modell (M7). Alles, was bisher in den Tests steht,
-ist SYNTHETISCH; echte Zahlen gibt es erst mit diesen Aufnahmen.
+ist SYNTHETISCH; echte Zahlen gibt es erst mit diesen Aufnahmen. Ziel für die
+klassische Erkennung (M6): mindestens 80 % richtige Felder und ein Ergebnis
+höchstens 1 s nach dem Einschlag.
 
 ## Aufbau
 
@@ -60,10 +62,16 @@ Sitzungen unter verschiedenen Bedingungen als eine sehr lange.
    - KI-Datensatz: `python3 ml/scripts/convert_app_export.py <Export.zip> --out ml/data/yolo`
      (siehe [ml/README.md](../ml/README.md)). Sitzungen für den Test getrennt
      halten, z. B. `--split test` für eine eigene Testsitzung.
-3. Ab M6 (Erkennung) zeigt der Bildschirm **Auswertung** Feld-, Segment- und
+   - Wurferkennung noch einmal rechnen: Derselbe Aufruf von
+     `eval_sequences.dart` sucht in jedem gelabelten Bildpaar mit der aktuellen
+     Erkennung erneut nach Pfeilen und vergleicht mit den Labels. So lässt
+     sich eine Verbesserung am Laptop messen, ohne neu zu werfen.
+3. In der App zeigt der Bildschirm **Auswertung** Feld-, Segment- und
    Ringgenauigkeit, die häufigsten Verwechslungen, den mittleren Fehler in mm
    und die Latenz; **CSV teilen** liefert die Zahlen für Tabellen und
-   Diagramme der Arbeit.
+   Diagramme der Arbeit. Die Erkennung läuft bei jeder Aufnahme mit; beim
+   Labeln sind ihre Ergebnisse bewusst nicht zu sehen, damit sie das Label
+   nicht beeinflussen.
 
 ## Was in die Arbeit gehört
 

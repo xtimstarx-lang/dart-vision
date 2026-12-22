@@ -8,6 +8,7 @@ import 'app.dart';
 import 'data/calibration_store.dart';
 import 'data/match_repository.dart';
 import 'data/recording_store.dart';
+import 'data/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,12 +20,16 @@ Future<void> main() async {
     Directory('${docs.path}/recordings'),
     Directory('${temp.path}/share'),
   );
+  final settings = SettingsStore(File('${docs.path}/settings.json'));
+  final initialSettings = await settings.load();
   runApp(
     ProviderScope(
       overrides: [
         matchRepositoryProvider.overrideWithValue(repository),
         calibrationStoreProvider.overrideWithValue(calibrations),
         recordingStoreProvider.overrideWithValue(recordings),
+        settingsStoreProvider.overrideWithValue(settings),
+        initialSettingsProvider.overrideWithValue(initialSettings),
       ],
       child: const DartVisionApp(),
     ),

@@ -5,19 +5,28 @@ import 'package:dart_vision_core/dart_vision_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns a gray camera frame into an image for the screen (still in sensor
-/// orientation; [paintFrame] turns it upright).
-Future<ui.Image> grayFrameToImage(GrayFrame frame) async {
+/// orientation; [paintFrame] turns it upright). Pixels set in [mask] (packed,
+/// same size) are tinted with [tint].
+Future<ui.Image> grayFrameToImage(
+  GrayFrame frame, {
+  Uint8List? mask,
+  Color tint = const Color(0xFFFF00FF),
+}) async {
   final w = frame.width;
   final h = frame.height;
   final rgba = Uint8List(w * h * 4);
+  final red = (tint.r * 255).round();
+  final green = (tint.g * 255).round();
+  final blue = (tint.b * 255).round();
   var j = 0;
   for (var y = 0; y < h; y++) {
     final row = y * frame.stride;
     for (var x = 0; x < w; x++) {
       final v = frame.bytes[row + x];
-      rgba[j] = v;
-      rgba[j + 1] = v;
-      rgba[j + 2] = v;
+      final marked = mask != null && mask[y * w + x] != 0;
+      rgba[j] = marked ? (v + red) >> 1 : v;
+      rgba[j + 1] = marked ? (v + green) >> 1 : v;
+      rgba[j + 2] = marked ? (v + blue) >> 1 : v;
       rgba[j + 3] = 255;
       j += 4;
     }
@@ -52,12 +61,35 @@ Float64List sensorToDisplayMatrix(DisplayRotation r) {
 }
 
 /// Maps sensor pixels to widget pixels for a picture of [size] that shows
-/// the whole frame upright.
+/// the frame, or a part of it, upright.
 class FrameMapping {
-  /// Creates the mapping.
+  /// Creates the mapping for the whole frame.
   FrameMapping(this.rotation, this.size)
-    : scaleX = size.width / rotation.displayWidth,
+    : origin = Offset.zero,
+      scaleX = size.width / rotation.displayWidth,
       scaleY = size.height / rotation.displayHeight;
+
+  /// Creates the mapping for a widget that shows only [part] of the frame
+  /// (see [displayRect]).
+  FrameMapping.part(this.rotation, this.size, Rect part)
+    : origin = part.topLeft,
+      scaleX = size.width / part.width,
+      scaleY = size.height / part.height;
+
+  /// Where [crop] (sensor pixels) lies in the upright picture.
+  static Rect displayRect(DisplayRotation r, CropRect crop) {
+    final a = r.toDisplay(ImagePoint(crop.x.toDouble(), crop.y.toDouble()));
+    final b = r.toDisplay(
+      ImagePoint(
+        (crop.x + crop.width).toDouble(),
+        (crop.y + crop.height).toDouble(),
+      ),
+    );
+    return Rect.fromPoints(Offset(a.x, a.y), Offset(b.x, b.y));
+  }
+
+  /// Upright picture pixel at the widget's top left corner.
+  final Offset origin;
 
   /// Turn between frame and screen.
   final DisplayRotation rotation;
@@ -74,25 +106,29 @@ class FrameMapping {
   /// Sensor pixel → widget pixel.
   Offset toWidget(ImagePoint p) {
     final d = rotation.toDisplay(p);
-    return Offset(d.x * scaleX, d.y * scaleY);
+    return Offset((d.x - origin.dx) * scaleX, (d.y - origin.dy) * scaleY);
   }
 
   /// Widget pixel → sensor pixel.
-  ImagePoint toSensor(Offset o) =>
-      rotation.toSensor(ImagePoint(o.dx / scaleX, o.dy / scaleY));
+  ImagePoint toSensor(Offset o) => rotation.toSensor(
+    ImagePoint(o.dx / scaleX + origin.dx, o.dy / scaleY + origin.dy),
+  );
 }
 
-/// Draws [image] (sensor orientation) upright over the whole canvas.
-void paintFrame(Canvas canvas, FrameMapping m, ui.Image image) {
+/// Draws [image] (sensor orientation) upright. [at] is its top left corner
+/// in the frame if it shows only a part.
+void paintFrame(
+  Canvas canvas,
+  FrameMapping m,
+  ui.Image image, {
+  Offset at = Offset.zero,
+}) {
   canvas
     ..save()
     ..scale(m.scaleX, m.scaleY)
+    ..translate(-m.origin.dx, -m.origin.dy)
     ..transform(sensorToDisplayMatrix(m.rotation))
-    ..drawImage(
-      image,
-      Offset.zero,
-      Paint()..filterQuality = FilterQuality.medium,
-    )
+    ..drawImage(image, at, Paint()..filterQuality = FilterQuality.medium)
     ..restore();
 }
 
