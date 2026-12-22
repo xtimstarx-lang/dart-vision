@@ -11,7 +11,7 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ README, DECISIONS, PROGRESS, THESIS_NOTES, KI_NUTZUNG, BAU_PROMPT
 - ✅ Paket-ID `at.dartvision.app`, Anzeigename „DartVision“, iOS-Kamera-Begründung auf Deutsch
 - ✅ `tool/setup_cloud.sh` für neue Cloud-Sitzungen
-- ⬜ CI läuft grün auf GitHub (wartet auf das Repository)
+- ✅ CI läuft grün auf GitHub (2026-12-22, Commit bbc2df4): Core, App und Release-APK (59,5 MB); die APK fordert nur die Kamera an, weder Internet noch Mikrofon oder Speicher
 - ⬜ Tim hat die APK auf seinem Handy installiert und gestartet
 - ⬜ `minSdk`/`targetSdk` werden in M3 festgelegt, wenn Kamera- und TFLite-Pakete dazukommen
 
@@ -36,7 +36,7 @@ Meilensteine laut [BAU_PROMPT.md](BAU_PROMPT.md), Abschnitt 9. ✅ erledigt · �
 - ✅ Speicherung nach jedem Dart als JSON-Datei; ein unterbrochenes Spiel wird nach dem Neustart angeboten
 - ✅ Vibration bei jeder Eingabe und bei Leg-Gewinn
 - ✅ App: 15 Tests grün, darunter ein komplettes 501-Double-Out-Spiel mit 2 Spielern durch die echte App, Bust/Rückgängig/Korrektur, Fortsetzen nach Neustart
-- ⬜ APK „manueller Modus“ auf Tims Handy (wartet auf das Repository und die CI)
+- ⬜ APK auf Tims Handy (liegt seit 2026-12-22 bereit)
 - ✅ Sprachausgabe und Einstellungen-Bildschirm (nachgeholt in M6)
 
 ## M3 Kamera und Pipeline-Grundgerüst 🟡

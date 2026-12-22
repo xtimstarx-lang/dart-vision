@@ -24,6 +24,8 @@ Im Core-Paket außerdem: `dart run bin/eval_sequences.dart <Ordner|Export.zip>` 
 3. Die Datei `app-release.apk` aufs Handy kopieren (oder direkt am Handy herunterladen) und öffnen.
 4. Beim ersten Mal fragt Android, ob Installationen aus dieser Quelle erlaubt sind: zulassen.
 
+Bis Meilenstein 8 signiert jeder Bau mit einem eigenen Testschlüssel. Eine neuere Version lässt sich deshalb erst installieren, wenn die alte gelöscht ist, und dabei gehen Spiele, Kalibrierung und Aufnahmen verloren. Aufnahmen also vorher exportieren.
+
 ## Entwickeln
 
 Voraussetzung: Flutter 3.50.3 (stable). In einer frischen Linux-Umgebung richtet `tool/setup_cloud.sh` alles ein.
