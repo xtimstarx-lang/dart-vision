@@ -184,3 +184,7 @@ Die Schwellwerte wurden an künstlichen Würfen mit Startwert 5 eingestellt; dor
 ## 2026-12-22 · Übersetzt wird gegen Android API 37 (M0)
 
 Der erste Bau auf GitHub brach ab: `permission_handler_android` 14.2.1 verlangt `compileSdk` 37, Flutter 3.50.3 gibt 36 vor. Die App setzt den Wert deshalb selbst auf 37. Welche Handys die App ausführen können (`minSdk` 24) und welches Verhalten Android ihr gegenüber zeigt (`targetSdk` 36), ändert sich dadurch nicht.
+
+## 2026-12-22 · Gebaut wird mit Java 21 (M0)
+
+Der zweite Bau auf GitHub brach in der Lint-Prüfung des Kamera-Plugins ab (`NoSuchMethodError: List.removeLast`). Diese Methode gibt es erst ab Java 21, die CI nutzte Java 17. Statt Lint abzuschalten, läuft Gradle jetzt mit Java 21. Der App-Code wird weiterhin für Java 17 übersetzt (`compileOptions`, `jvmTarget`).
